@@ -1,0 +1,47 @@
+# Approved experiment protocol configuration (Protocol P1-P9)
+# Any change requires updating EXPERIMENTS.md and user approval.
+
+seeds: [42, 137, 256, 512, 1024]
+
+protocol:
+  p1_drop_identifiers_from_features: true
+  p2_split_strategy: "chronological_host_aware" # Exact cutpoints finalized after Phase 1 audit
+  p3_threshold_tuning_split: "validation_only"
+  p3_target_fprs: [0.001, 0.01]
+  p4_oof_cv_strategy: "GroupKFold" # Avoids scikit-learn TimeSeriesSplit cross_val_predict error
+  p4_oof_n_splits: 5
+  p4_unsupervised_fit_on: "benign_train_only"
+  p6_bounded_auc_max_fpr: 0.01
+  p6_wilson_confidence: 0.95
+
+models:
+  baselines_p7:
+    - "threshold_rule"
+    - "logistic_regression"
+    - "decision_tree"
+    - "random_forest"
+    - "xgboost"
+    - "lightgbm"
+  unsupervised_p4:
+    - "isolation_forest"
+    - "pca_reconstruction"
+  stacking_variants_p4:
+    - "unsup_base_to_sup_meta_with_features"
+    - "sup_plus_unsup_oof_no_passthrough"
+    - "sup_plus_unsup_oof_with_passthrough"
+
+ablation_ladder_p9:
+  - rung: 1
+    name: "single_best_tree"
+  - rung: 2
+    name: "tree_plus_unsupervised_scores"
+  - rung: 3
+    name: "full_stacking_meta"
+
+cross_dataset_p8:
+  status: "NOT_RUN"
+  reason: "No second dataset supplied by user."
+
+perturbation_robustness:
+  status: "NOT_APPROVED"
+  reason: "Modifies rows; runs only if explicitly approved by user."

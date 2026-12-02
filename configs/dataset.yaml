@@ -1,0 +1,41 @@
+# Dataset configuration (Phase 0)
+# Raw data directory is strictly READ-ONLY and excluded from git.
+
+dataset:
+  name: "CIC-IDS2017 Improved (KU Leuven DistriNet, IEEE CNS 2022)"
+  release_type: "corrected"
+  raw_dir_local: "CICIDS2017_improved"
+  raw_dir_colab: "/content/drive/MyDrive/nids_project/CICIDS2017_improved"
+  derived_dir_local: "data_derived"
+  derived_dir_colab: "/content/drive/MyDrive/nids_project/data_derived"
+  files_chronological:
+    - "monday.csv"
+    - "tuesday.csv"
+    - "wednesday.csv"
+    - "thursday.csv"
+    - "friday.csv"
+
+schema:
+  # Protocol P1: identifiers/metadata removed from model inputs, kept in separate metadata table only.
+  metadata_columns:
+    - "id"
+    - "Flow ID"
+    - "Src IP"
+    - "Src Port"
+    - "Dst IP"
+    - "Dst Port"
+    - "Timestamp"
+  label_column: "Label"
+  attempted_column: "Attempted Category"
+  benign_label: "BENIGN"
+
+# Proposed policy (to be locked at Phase 2 GATE after Phase 1 audit):
+# Liu et al. (IEEE CNS 2022) recommend not treating Attempted flows as a standalone attack class
+# and relabelling them as BENIGN when in doubt because no malicious payload/completion occurred.
+attempted_policy: "relabel_as_benign"
+
+dev_sample:
+  enabled_locally: true
+  fraction: 0.15
+  seed: 42
+  dtype: "float32"

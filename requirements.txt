@@ -1,0 +1,15 @@
+# Pinned dependencies for reproducible local (10-20% sample) and Colab runs.
+# Core versions match the verified local Python 3.13.9 stack; GBDT packages use verified PyPI releases.
+numpy==2.3.5
+pandas==2.3.3
+pyarrow==21.0.0
+scikit-learn==1.7.2
+scipy==1.16.3
+joblib==1.5.2
+PyYAML==6.0.2
+xgboost==3.4.2
+lightgbm==4.7.0
+matplotlib==3.10.6
+seaborn==0.13.2
+pytest==8.4.2
+streamlit==1.51.0

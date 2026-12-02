@@ -1,0 +1,53 @@
+# Raw and derived datasets (never commit raw captures, CSVs, or Parquet files)
+CICIDS2017_improved/
+data_raw/
+data_derived/
+*.csv
+*.parquet
+*.pcap
+*.pcapng
+*.zip
+*.tar.gz
+
+# Allow small verified result tables and demo sample inside artifacts/ only
+!artifacts/**/*.csv
+
+# Secrets and local environment files
+.env
+.env.*
+*.pem
+*.key
+kaggle.json
+credentials.json
+token.json
+
+# Python virtual environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Jupyter / Colab checkpoints
+.ipynb_checkpoints/
+
+# Large model binaries (keep tracked demo artifacts explicit)
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.pth
+!artifacts/demo/**
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
