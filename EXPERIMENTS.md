@@ -86,8 +86,19 @@ The peer-reviewed findings below motivate our hypotheses and protocol design. Th
 
 ---
 
-## 3. Open Decisions to Lock After Phase 1 Audit
+## 3. Locked Decisions (Approved at Phase 1 GATE, `commit c0256dd`)
 
-1. **`Attempted` flows handling**: Proposed default per Liu et al. (IEEE CNS 2022) is `relabel_as_benign` (with exact affected counts logged). Alternative: drop `Attempted` flows from train/eval. Locked at Phase 2 GATE.
-2. **Exact chronological / host-disjoint split boundaries**: Because attacks in CIC-IDS2017 are scheduled by day (Tue Patator, Wed DoS/Heartbleed, Thu Web/Infiltration, Fri Botnet/PortScan/DDoS), splitting strictly by day confounds time with attack family (`MY INFERENCE`, verified in Phase 1). We will design both the within-family chronological split (Phases 3–4) and the leave-one-family-out split (Phase 5) based on Phase 1 timestamp & host overlap findings.
-3. **Perturbation / robustness tests**: `NOT APPROVED` (modifies rows; will not run unless explicitly approved by the user).
+1. **`Attempted` flows & cleaning policy (LOCKED)**:
+   - Relabel all `11,979` `Attempted` flows (`* - Attempted` / `Attempted Category != -1`) to `BENIGN` per Liu et al. (IEEE CNS 2022), while retaining original `raw_label` and `attempted_category` in the metadata table.
+   - Drop `5` `+Inf` rows (all `BENIGN`), `0` exact duplicates, and `2,678` binary `BENIGN`-vs-`ATTACK` label-conflicting rows (`14` unique feature vectors).
+   - Keep `Infiltration - Portscan` (Thu) and `Portscan` (Fri) distinct in `label_clean` for per-class reporting, and group them under `lofo_family = "Portscan_All"` in Phase 5 LOFO so Thursday's portscan never leaks into Friday's portscan.
+   - Keep legitimate repeated flows in chronological splits and log an additional deduplicated-feature diagnostic metric during evaluation.
+2. **Chronological split boundaries & host-overlap reality (LOCKED)**:
+   - Phase 1 proved all 5 raw CSVs are internally unsorted (`937,776` backward timestamp steps), every attack family occurs on a single day in a 7–115 minute burst, and 12 of 15 attack families share a single attacker→victim IP pair (`172.16.0.1 → 192.168.10.50/.51`), making attacker-host-disjoint splits physically impossible on CIC-IDS2017 (documented as an explicit dataset limitation).
+   - All rows are sorted strictly by `(Timestamp, day, id)`.
+   - **Phases 3–4 (Known-attack chronological split)**: 60% `train` / 20% `val` / 20% `test` chronologically within every `(day, label_clean)` stratum, adjusting cutpoints past exact microsecond timestamp ties so `max(train_ts) < min(val_ts)` and `max(val_ts) < min(test_ts)` holds strictly for every stratum. Inside `train`, 5 contiguous chronological `oof_block` groups (`0..4`) power leak-free `GroupKFold` OOF stacking (P4).
+   - **Tiny classes (`< 100` confirmed flows)**: `Heartbleed` (11), `Web Attack - SQL Injection` (13), `Web Attack - XSS` (18), `Infiltration` (36), and `Web Attack - Brute Force` (73) are excluded from the primary 60/20/20 known-attack split (`split = "open_world_only"`) and evaluated in Phase 5 Open-World (LOFO) with exact sample sizes and Wilson 95% confidence intervals.
+3. **Operational daily flow rate (LOCKED from Phase 1 audit)**:
+   - Mean observed daily benign traffic = `316,513` benign flows/day (mean total = `419,995` flows/day).
+   - Operating points: `FPR = 1e-3` ≈ `316.5` false alerts/day; `FPR = 1e-2` ≈ `3,165.1` false alerts/day.
+4. **Perturbation / robustness tests**: `NOT APPROVED` (modifies rows; will not run unless explicitly approved by the user).

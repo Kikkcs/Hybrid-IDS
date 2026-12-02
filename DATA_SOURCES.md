@@ -88,11 +88,16 @@ Observed directly via read-only stream scan on `2026-12-02`:
 
 ## 2. Derived Files Log (`data_derived/`, Git-Ignored)
 
-*No derived files created yet (Phase 0).* Every Parquet file, cleaned table, 10–20% real dev sample, and train/val/test split created in Phase 2+ will be logged below with derivation script, git commit, seed, row count, and SHA-256 checksum.
+All derived Parquet tables below were generated strictly read-only from `e:\IDS\CICIDS2017_improved\` via `python -m src.nids.preprocess` (base commit `c0256dd`, config [dataset.yaml](file:///e:/IDS/configs/dataset.yaml), manifest [prep_manifest.json](file:///e:/IDS/artifacts/phase2_prep/prep_manifest.json)). Zero synthetic, augmented, or modified rows were created.
 
-| Derived File | Derived From | Script / Command | Seed | Rows | SHA-256 | Date |
-|---|---|---|---:|---:|---|---|
-| *(none yet)* | — | — | — | — | — | — |
+**Cleaning accounting**: `2,099,976` raw rows → relabelled `11,979` `Attempted` rows to `BENIGN` → dropped `5` `+Inf` `BENIGN` rows, `0` exact duplicates (without `id`), and `2,678` binary `BENIGN`-vs-`ATTACK` label-conflicting rows (`14` feature vectors) → **`2,097,293` cleaned rows** (`1,594,525` `BENIGN`, `502,768` confirmed `ATTACK`). Splits: `1,258,285` train / `419,429` val / `419,428` test / `151` `open_world_only` tiny classes (`< 100` rows). Dev sample (`seed=42`): 15% stratified real-row subsample across substantial `(day, label_clean, split, oof_block)` strata + all `151` real tiny-class rows (`314,719` rows total).
+
+| Derived File | Derived From | Script / Command | Seed | Rows | Size (MB) | SHA-256 | Date |
+|---|---|---|---:|---:|---:|---|---|
+| `data_derived/full_features.parquet` | `CICIDS2017_improved/*.csv` | `python -m src.nids.preprocess` | — | 2,097,293 | 238.28 | `34B6291151BA4F83F27C2A40419BCD1AAD21F353F23B7542BDD4ADC33E57E5F2` | 2026-12-02 |
+| `data_derived/full_metadata.parquet` | `CICIDS2017_improved/*.csv` | `python -m src.nids.preprocess` | — | 2,097,293 | 86.16 | `A510B13B16DBFF6F972A0E1D1547CC33885DFEC96949E867087FA0A46B3CC16B` | 2026-12-02 |
+| `data_derived/dev_sample_15pct_features.parquet` | `full_features.parquet` | `python -m src.nids.preprocess` | 42 | 314,719 | 39.80 | `9E0C7A5152A9C19C61319B337060260598FBE681C275D427AA6E8891721294BA` | 2026-12-02 |
+| `data_derived/dev_sample_15pct_metadata.parquet` | `full_metadata.parquet` | `python -m src.nids.preprocess` | 42 | 314,719 | 14.59 | `A7AF680EB2400758979704D1E206AFA1B559FDDC3A4580D279674B52360ED7C4` | 2026-12-02 |
 
 ---
 

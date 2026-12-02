@@ -29,10 +29,27 @@ schema:
   attempted_column: "Attempted Category"
   benign_label: "BENIGN"
 
-# Proposed policy (to be locked at Phase 2 GATE after Phase 1 audit):
-# Liu et al. (IEEE CNS 2022) recommend not treating Attempted flows as a standalone attack class
-# and relabelling them as BENIGN when in doubt because no malicious payload/completion occurred.
-attempted_policy: "relabel_as_benign"
+# Locked cleaning & split policies (approved at Phase 1 GATE, commit c0256dd):
+# 1. Liu et al. (IEEE CNS 2022) recommend relabelling Attempted flows as BENIGN.
+# 2. Drop NaN/inf rows (5 BENIGN), exact duplicates (0), and binary BENIGN-vs-ATTACK conflicts (2,678 rows).
+# 3. Merge Portscan + Infiltration - Portscan only in lofo_family (open-world Phase 5) to prevent cross-day scan leakage.
+# 4. Tiny classes (<100 confirmed rows) reserved for open_world_only (Phase 5 LOFO with Wilson 95% CIs).
+cleaning:
+  attempted_policy: "relabel_as_benign"
+  drop_nan_inf: true
+  drop_exact_duplicates_no_id: true
+  drop_binary_label_conflicts: true
+  tiny_class_min_confirmed_rows: 100
+  lofo_family_merges:
+    "Infiltration - Portscan": "Portscan_All"
+    "Portscan": "Portscan_All"
+
+splits:
+  train_frac: 0.60
+  val_frac: 0.20
+  test_frac: 0.20
+  oof_n_blocks: 5
+  strict_timestamp_separation: true
 
 dev_sample:
   enabled_locally: true

@@ -311,9 +311,9 @@ def run_audit(
                     file_exact_no_id_seen.add(key)
 
             # Feature-only duplicate & label-conflict hashing
-            # Canonicalize -0.0 -> +0.0 on float64 feature frame so -0.0 and 0.0 hash identically
-            feat_canon = feat_df.astype(np.float64)
-            feat_canon = feat_canon.where(feat_canon != 0.0, 0.0)
+            # Canonicalize -0.0 -> +0.0 via pure NumPy IEEE-754 (+ 0.0) to avoid pandas/numexpr df.where issues
+            feat_arr = feat_df.to_numpy(dtype=np.float64, copy=True) + 0.0
+            feat_canon = pd.DataFrame(feat_arr, columns=feature_cols)
             h_feat = _hash_128(feat_canon)
 
             norm_labels = [
