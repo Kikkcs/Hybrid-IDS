@@ -1,0 +1,44 @@
+day,file,label,attempted_category,is_attempted,rows,pct_of_day
+monday,monday.csv,BENIGN,-1,False,371624,100.0
+tuesday,tuesday.csv,BENIGN,-1,False,315106,97.8353
+tuesday,tuesday.csv,FTP-Patator,-1,False,3972,1.2332
+tuesday,tuesday.csv,FTP-Patator - Attempted,0,True,10,0.0031
+tuesday,tuesday.csv,FTP-Patator - Attempted,2,True,2,0.0006
+tuesday,tuesday.csv,SSH-Patator,-1,False,2961,0.9193
+tuesday,tuesday.csv,SSH-Patator - Attempted,3,True,27,0.0084
+wednesday,wednesday.csv,BENIGN,-1,False,319120,64.2557
+wednesday,wednesday.csv,DoS GoldenEye,-1,False,7567,1.5236
+wednesday,wednesday.csv,DoS GoldenEye - Attempted,0,True,80,0.0161
+wednesday,wednesday.csv,DoS Hulk,-1,False,158468,31.908
+wednesday,wednesday.csv,DoS Hulk - Attempted,0,True,579,0.1166
+wednesday,wednesday.csv,DoS Hulk - Attempted,4,True,2,0.0004
+wednesday,wednesday.csv,DoS Slowhttptest,-1,False,1740,0.3504
+wednesday,wednesday.csv,DoS Slowhttptest - Attempted,0,True,563,0.1134
+wednesday,wednesday.csv,DoS Slowhttptest - Attempted,4,True,1,0.0002
+wednesday,wednesday.csv,DoS Slowhttptest - Attempted,6,True,2804,0.5646
+wednesday,wednesday.csv,DoS Slowloris,-1,False,3859,0.777
+wednesday,wednesday.csv,DoS Slowloris - Attempted,0,True,1705,0.3433
+wednesday,wednesday.csv,DoS Slowloris - Attempted,2,True,3,0.0006
+wednesday,wednesday.csv,DoS Slowloris - Attempted,4,True,1,0.0002
+wednesday,wednesday.csv,DoS Slowloris - Attempted,5,True,138,0.0278
+wednesday,wednesday.csv,Heartbleed,-1,False,11,0.0022
+thursday,thursday.csv,BENIGN,-1,False,288172,79.5888
+thursday,thursday.csv,Infiltration,-1,False,36,0.0099
+thursday,thursday.csv,Infiltration - Attempted,0,True,42,0.0116
+thursday,thursday.csv,Infiltration - Attempted,2,True,3,0.0008
+thursday,thursday.csv,Infiltration - Portscan,-1,False,71767,19.821
+thursday,thursday.csv,Web Attack - Brute Force,-1,False,73,0.0202
+thursday,thursday.csv,Web Attack - Brute Force - Attempted,0,True,1214,0.3353
+thursday,thursday.csv,Web Attack - Brute Force - Attempted,2,True,7,0.0019
+thursday,thursday.csv,Web Attack - Brute Force - Attempted,4,True,71,0.0196
+thursday,thursday.csv,Web Attack - SQL Injection,-1,False,13,0.0036
+thursday,thursday.csv,Web Attack - SQL Injection - Attempted,0,True,1,0.0003
+thursday,thursday.csv,Web Attack - SQL Injection - Attempted,2,True,4,0.0011
+thursday,thursday.csv,Web Attack - XSS,-1,False,18,0.005
+thursday,thursday.csv,Web Attack - XSS - Attempted,0,True,651,0.1798
+thursday,thursday.csv,Web Attack - XSS - Attempted,2,True,4,0.0011
+friday,friday.csv,BENIGN,-1,False,288544,52.6966
+friday,friday.csv,Botnet,-1,False,736,0.1344
+friday,friday.csv,Botnet - Attempted,1,True,4067,0.7428
+friday,friday.csv,DDoS,-1,False,95144,17.3761
+friday,friday.csv,Portscan,-1,False,159066,29.0501

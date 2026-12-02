@@ -1,0 +1,287 @@
+{
+  "audit_metadata": {
+    "generated_at_utc": "2026-12-02T06:10:53.240799+00:00",
+    "git_commit": "efc241b",
+    "raw_dir": "E:\\IDS\\CICIDS2017_improved",
+    "dataset_name": "CIC-IDS2017 Improved (KU Leuven DistriNet, IEEE CNS 2022)",
+    "release_type": "corrected",
+    "total_files": 5,
+    "total_columns": 91,
+    "metadata_columns_count": 7,
+    "feature_columns_count": 82,
+    "all_headers_identical": true,
+    "total_rows": 2099976
+  },
+  "per_file_summary": [
+    {
+      "day": "monday",
+      "file": "monday.csv",
+      "rows": 371624,
+      "benign_rows": 371624,
+      "confirmed_attack_rows": 0,
+      "attempted_rows": 0,
+      "nan_rows": 0,
+      "inf_rows": 3,
+      "nan_or_inf_rows": 3,
+      "nat_timestamps": 0,
+      "ts_min": "2017-07-03 11:55:58.598308",
+      "ts_max": "2017-07-03 20:01:34.352593",
+      "capture_span_hours": 8.0933,
+      "flows_per_hour": 45917.69,
+      "out_of_order_ts_steps": 174479,
+      "unique_src_ips": 90,
+      "unique_dst_ips": 9698,
+      "unique_all_ips": 9710,
+      "within_file_exact_dup_rows_no_id": 0,
+      "within_file_feature_dup_rows": 20803
+    },
+    {
+      "day": "tuesday",
+      "file": "tuesday.csv",
+      "rows": 322078,
+      "benign_rows": 315106,
+      "confirmed_attack_rows": 6933,
+      "attempted_rows": 39,
+      "nan_rows": 0,
+      "inf_rows": 0,
+      "nan_or_inf_rows": 0,
+      "nat_timestamps": 0,
+      "ts_min": "2017-07-04 11:53:44.398274",
+      "ts_max": "2017-07-04 20:00:30.041663",
+      "capture_span_hours": 8.1127,
+      "flows_per_hour": 39700.57,
+      "out_of_order_ts_steps": 152339,
+      "unique_src_ips": 113,
+      "unique_dst_ips": 8490,
+      "unique_all_ips": 8496,
+      "within_file_exact_dup_rows_no_id": 0,
+      "within_file_feature_dup_rows": 14893
+    },
+    {
+      "day": "wednesday",
+      "file": "wednesday.csv",
+      "rows": 496641,
+      "benign_rows": 319120,
+      "confirmed_attack_rows": 171645,
+      "attempted_rows": 5876,
+      "nan_rows": 0,
+      "inf_rows": 1,
+      "nan_or_inf_rows": 1,
+      "nat_timestamps": 0,
+      "ts_min": "2017-07-05 11:42:42.084372",
+      "ts_max": "2017-07-05 20:10:14.557249",
+      "capture_span_hours": 8.459,
+      "flows_per_hour": 58711.41,
+      "out_of_order_ts_steps": 196756,
+      "unique_src_ips": 25,
+      "unique_dst_ips": 9012,
+      "unique_all_ips": 9015,
+      "within_file_exact_dup_rows_no_id": 0,
+      "within_file_feature_dup_rows": 18666
+    },
+    {
+      "day": "thursday",
+      "file": "thursday.csv",
+      "rows": 362076,
+      "benign_rows": 288172,
+      "confirmed_attack_rows": 71907,
+      "attempted_rows": 1997,
+      "nan_rows": 0,
+      "inf_rows": 1,
+      "nan_or_inf_rows": 1,
+      "nat_timestamps": 0,
+      "ts_min": "2017-07-06 11:59:00.490140",
+      "ts_max": "2017-07-06 20:04:36.513760",
+      "capture_span_hours": 8.0933,
+      "flows_per_hour": 44737.53,
+      "out_of_order_ts_steps": 165271,
+      "unique_src_ips": 35,
+      "unique_dst_ips": 8536,
+      "unique_all_ips": 8545,
+      "within_file_exact_dup_rows_no_id": 0,
+      "within_file_feature_dup_rows": 81265
+    },
+    {
+      "day": "friday",
+      "file": "friday.csv",
+      "rows": 547557,
+      "benign_rows": 288544,
+      "confirmed_attack_rows": 254946,
+      "attempted_rows": 4067,
+      "nan_rows": 0,
+      "inf_rows": 0,
+      "nan_or_inf_rows": 0,
+      "nat_timestamps": 0,
+      "ts_min": "2017-07-07 11:59:50.315195",
+      "ts_max": "2017-07-07 20:02:40.977798",
+      "capture_span_hours": 8.0474,
+      "flows_per_hour": 68041.43,
+      "out_of_order_ts_steps": 248931,
+      "unique_src_ips": 27,
+      "unique_dst_ips": 8326,
+      "unique_all_ips": 8330,
+      "within_file_exact_dup_rows_no_id": 0,
+      "within_file_feature_dup_rows": 177187
+    }
+  ],
+  "daily_flow_rates": {
+    "mean_total_flows_per_day": 419995.2,
+    "median_total_flows_per_day": 371624.0,
+    "min_total_flows_per_day": 322078,
+    "max_total_flows_per_day": 547557,
+    "mean_benign_flows_per_day": 316513.2,
+    "implied_alerts_per_day_at_fpr_1e_3_on_mean_benign": 316.51,
+    "implied_alerts_per_day_at_fpr_1e_2_on_mean_benign": 3165.13
+  },
+  "quality_issues": {
+    "metadata_nan_counts": {
+      "id": 0,
+      "Flow ID": 0,
+      "Src IP": 0,
+      "Src Port": 0,
+      "Dst IP": 0,
+      "Dst Port": 0,
+      "Timestamp": 0,
+      "Label": 0,
+      "Attempted Category": 0
+    },
+    "rows_with_any_feature_nan": 0,
+    "rows_with_any_feature_inf": 5,
+    "rows_with_any_feature_nan_or_inf": 5,
+    "pct_rows_nan_or_inf": 0.00024,
+    "nan_or_inf_rows_by_raw_label": {
+      "BENIGN": 5
+    },
+    "columns_with_nan": [],
+    "columns_with_inf": [
+      "Flow Bytes/s",
+      "Flow Packets/s"
+    ],
+    "constant_feature_columns": [],
+    "constant_feature_count": 0,
+    "columns_with_negative_values_count": 4
+  },
+  "duplicates_and_conflicts": {
+    "exact_full_row_duplicates_with_id": 0,
+    "exact_full_row_duplicates_without_id": 0,
+    "unique_feature_vectors_global": 1715212,
+    "feature_only_duplicate_rows_global": 384764,
+    "pct_feature_only_duplicate_rows": 18.3223,
+    "feature_vectors_appearing_gt1_time": 63136,
+    "cross_day_shared_feature_vectors": 48159,
+    "cross_day_shared_feature_rows": 281407,
+    "raw_label_conflict_unique_vectors": 126,
+    "raw_label_conflict_total_rows": 91253,
+    "raw_label_conflict_top_pairs": {
+      "Infiltration - Portscan | Portscan": 88460,
+      "BENIGN | Infiltration - Portscan | Portscan": 1532,
+      "BENIGN | Portscan": 1146,
+      "Botnet - Attempted | Infiltration - Attempted": 115
+    },
+    "relabel_benign_conflict_unique_vectors": 111,
+    "relabel_benign_conflict_total_rows": 91138,
+    "relabel_benign_conflict_top_pairs": {
+      "Infiltration - Portscan | Portscan": 88460,
+      "BENIGN | Infiltration - Portscan | Portscan": 1532,
+      "BENIGN | Portscan": 1146
+    },
+    "binary_relabel_benign_conflict_unique_vectors": 14,
+    "binary_relabel_benign_conflict_total_rows": 2678,
+    "within_file_duplicate_summary": {
+      "monday": {
+        "rows": 371624,
+        "within_file_exact_dup_rows_no_id": 0,
+        "within_file_feature_dup_rows": 20803,
+        "within_file_unique_feature_vectors": 350821
+      },
+      "tuesday": {
+        "rows": 322078,
+        "within_file_exact_dup_rows_no_id": 0,
+        "within_file_feature_dup_rows": 14893,
+        "within_file_unique_feature_vectors": 307185
+      },
+      "wednesday": {
+        "rows": 496641,
+        "within_file_exact_dup_rows_no_id": 0,
+        "within_file_feature_dup_rows": 18666,
+        "within_file_unique_feature_vectors": 477975
+      },
+      "thursday": {
+        "rows": 362076,
+        "within_file_exact_dup_rows_no_id": 0,
+        "within_file_feature_dup_rows": 81265,
+        "within_file_unique_feature_vectors": 280811
+      },
+      "friday": {
+        "rows": 547557,
+        "within_file_exact_dup_rows_no_id": 0,
+        "within_file_feature_dup_rows": 177187,
+        "within_file_unique_feature_vectors": 370370
+      }
+    }
+  },
+  "host_overlap_matrix_all_ips": {
+    "monday": {
+      "monday": 9710,
+      "tuesday": 5266,
+      "wednesday": 5161,
+      "thursday": 4674,
+      "friday": 4756
+    },
+    "tuesday": {
+      "monday": 5266,
+      "tuesday": 8496,
+      "wednesday": 4913,
+      "thursday": 4539,
+      "friday": 4663
+    },
+    "wednesday": {
+      "monday": 5161,
+      "tuesday": 4913,
+      "wednesday": 9015,
+      "thursday": 4947,
+      "friday": 4731
+    },
+    "thursday": {
+      "monday": 4674,
+      "tuesday": 4539,
+      "wednesday": 4947,
+      "thursday": 8545,
+      "friday": 4595
+    },
+    "friday": {
+      "monday": 4756,
+      "tuesday": 4663,
+      "wednesday": 4731,
+      "thursday": 4595,
+      "friday": 8330
+    }
+  },
+  "tiny_classes_lt_100_confirmed": [
+    {
+      "family": "Heartbleed",
+      "confirmed_rows": 11,
+      "attempted_rows": 0
+    },
+    {
+      "family": "Infiltration",
+      "confirmed_rows": 36,
+      "attempted_rows": 45
+    },
+    {
+      "family": "Web Attack - Brute Force",
+      "confirmed_rows": 73,
+      "attempted_rows": 1292
+    },
+    {
+      "family": "Web Attack - SQL Injection",
+      "confirmed_rows": 13,
+      "attempted_rows": 5
+    },
+    {
+      "family": "Web Attack - XSS",
+      "confirmed_rows": 18,
+      "attempted_rows": 655
+    }
+  ]
+}
