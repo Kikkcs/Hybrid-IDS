@@ -1,0 +1,37 @@
+scope,system,vs,metric,n_pairs,n_nonzero_diffs,mean_diff,statistic,p_value,note
+major_lofo_9,unsup_isolation_forest,rung1_single_best_tree,recall_at_1e3_mean,9,5,-0.20866955933118392,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,unsup_isolation_forest,rung1_single_best_tree,recall_at_1e2_mean,9,7,-0.6349657644595703,0.0,0.015625,ok
+major_lofo_9,unsup_isolation_forest,rung1_single_best_tree,unseen_pr_auc_mean,9,9,-0.36888556471578404,0.0,0.00390625,ok
+major_lofo_9,unsup_pca_recon,rung1_single_best_tree,recall_at_1e3_mean,9,5,-0.20824751566589703,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,unsup_pca_recon,rung1_single_best_tree,recall_at_1e2_mean,9,7,-0.597599407137084,0.0,0.015625,ok
+major_lofo_9,unsup_pca_recon,rung1_single_best_tree,unseen_pr_auc_mean,9,9,-0.2784559750674855,0.0,0.00390625,ok
+major_lofo_9,rung2_tree_plus_unsup_scores,rung1_single_best_tree,recall_at_1e3_mean,9,4,0.0006630642694805793,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,rung2_tree_plus_unsup_scores,rung1_single_best_tree,recall_at_1e2_mean,9,3,-0.0789638410923858,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,rung2_tree_plus_unsup_scores,rung1_single_best_tree,unseen_pr_auc_mean,9,9,-0.03909094102561035,11.0,0.203125,ok
+major_lofo_9,rung3_varA_unsup_to_sup_meta,rung1_single_best_tree,recall_at_1e3_mean,9,4,0.00603763783693792,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,rung3_varA_unsup_to_sup_meta,rung1_single_best_tree,recall_at_1e2_mean,9,5,0.0060613739960854295,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,rung3_varA_unsup_to_sup_meta,rung1_single_best_tree,unseen_pr_auc_mean,9,9,0.004174086191697568,22.0,1.0,ok
+major_lofo_9,rung3_varB1_oof_no_passthrough,rung1_single_best_tree,recall_at_1e3_mean,9,4,0.008824475139652546,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,rung3_varB1_oof_no_passthrough,rung1_single_best_tree,recall_at_1e2_mean,9,3,-0.0005684838253002811,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,rung3_varB1_oof_no_passthrough,rung1_single_best_tree,unseen_pr_auc_mean,9,9,-0.013111100900949576,17.0,0.5703125,ok
+major_lofo_9,rung3_varB2_oof_with_passthrough,rung1_single_best_tree,recall_at_1e3_mean,9,6,0.10217115809633673,0.0,0.03125,ok
+major_lofo_9,rung3_varB2_oof_with_passthrough,rung1_single_best_tree,recall_at_1e2_mean,9,5,-0.054019294930445994,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+major_lofo_9,rung3_varB2_oof_with_passthrough,rung1_single_best_tree,unseen_pr_auc_mean,9,9,-0.014584425447832968,14.0,0.359375,ok
+all_unseen_14,unsup_isolation_forest,rung1_single_best_tree,recall_at_1e3_mean,14,7,-0.03890662147480872,11.0,0.6120898800892568,ok
+all_unseen_14,unsup_isolation_forest,rung1_single_best_tree,recall_at_1e2_mean,14,11,-0.6036800085992164,0.0,0.0033456181158508813,ok
+all_unseen_14,unsup_isolation_forest,rung1_single_best_tree,unseen_pr_auc_mean,14,14,-0.19067678749841965,18.0,0.029541015625,ok
+all_unseen_14,unsup_pca_recon,rung1_single_best_tree,recall_at_1e3_mean,14,6,-0.11204800610267983,4.0,0.17295491798842066,ok
+all_unseen_14,unsup_pca_recon,rung1_single_best_tree,recall_at_1e2_mean,14,10,-0.4546315990702035,1.0,0.0069104298078147995,ok
+all_unseen_14,unsup_pca_recon,rung1_single_best_tree,unseen_pr_auc_mean,14,14,-0.16407359405225194,11.0,0.0067138671875,ok
+all_unseen_14,rung2_tree_plus_unsup_scores,rung1_single_best_tree,recall_at_1e3_mean,14,4,0.00042625560180894383,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+all_unseen_14,rung2_tree_plus_unsup_scores,rung1_single_best_tree,recall_at_1e2_mean,14,6,-0.07356633968028671,0.0,0.027707849358079864,ok
+all_unseen_14,rung2_tree_plus_unsup_scores,rung1_single_best_tree,unseen_pr_auc_mean,14,14,-0.02943912403389023,20.0,0.0418701171875,ok
+all_unseen_14,rung3_varA_unsup_to_sup_meta,rung1_single_best_tree,recall_at_1e3_mean,14,4,0.0038813386094600916,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+all_unseen_14,rung3_varA_unsup_to_sup_meta,rung1_single_best_tree,recall_at_1e2_mean,14,10,-0.1334886579670284,16.0,0.24112136827741826,ok
+all_unseen_14,rung3_varA_unsup_to_sup_meta,rung1_single_best_tree,unseen_pr_auc_mean,14,14,-0.0002535018218760512,37.0,0.3575439453125,ok
+all_unseen_14,rung3_varB1_oof_no_passthrough,rung1_single_best_tree,recall_at_1e3_mean,14,5,0.009641130843744891,,,Insufficient non-zero paired differences (need >= 6) for Wilcoxon signed-rank test.
+all_unseen_14,rung3_varB1_oof_no_passthrough,rung1_single_best_tree,recall_at_1e2_mean,14,6,-0.15436632364198744,2.0,0.07473549830588248,ok
+all_unseen_14,rung3_varB1_oof_no_passthrough,rung1_single_best_tree,unseen_pr_auc_mean,14,14,-0.00920236426070114,40.0,0.463134765625,ok
+all_unseen_14,rung3_varB2_oof_with_passthrough,rung1_single_best_tree,recall_at_1e3_mean,14,7,0.07117596427072195,0.0,0.017960477526078766,ok
+all_unseen_14,rung3_varB2_oof_with_passthrough,rung1_single_best_tree,recall_at_1e2_mean,14,8,-0.19642153964915826,5.0,0.0687035743228782,ok
+all_unseen_14,rung3_varB2_oof_with_passthrough,rung1_single_best_tree,unseen_pr_auc_mean,14,14,-0.013414551295978955,40.0,0.463134765625,ok

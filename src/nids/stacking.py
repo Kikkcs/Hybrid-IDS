@@ -113,7 +113,7 @@ def _make_supervised_estimator(
                         C=10.0,
                         class_weight="balanced",
                         solver="lbfgs",
-                        max_iter=300,
+                        max_iter=500,
                         random_state=seed,
                     ),
                 ),
@@ -316,7 +316,7 @@ def _fit_val_tuned_logreg_meta(
             C=c_val,
             class_weight="balanced",
             solver="lbfgs",
-            max_iter=300,
+            max_iter=500,
             random_state=seed,
         )
         clf.fit(M_tr_s, y_train)

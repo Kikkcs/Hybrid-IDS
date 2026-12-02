@@ -1,0 +1,584 @@
+{
+  "seed": 42,
+  "git_commit": "a1bc8b8",
+  "dataset_mode": "dev_15pct",
+  "cohort": "major_lofo",
+  "held_out_family": "DoS GoldenEye",
+  "train_rows": 188060,
+  "val_rows": 62687,
+  "test_benign_rows": 47836,
+  "test_family_rows": 227,
+  "elapsed_sec": 112.03,
+  "meta_details": {
+    "supervised_base_pool": [
+      "logistic_regression",
+      "decision_tree",
+      "random_forest"
+    ],
+    "supervised_base_val_pr_auc": {
+      "logistic_regression": 0.9664779170312342,
+      "decision_tree": 0.9995451499148756,
+      "random_forest": 0.9999912292653931
+    },
+    "rung1_best_tree_selected_on_val": "random_forest",
+    "unsupervised_meta_columns": [
+      "unsup_if_score",
+      "unsup_pca_score",
+      "unsup_if_bin",
+      "unsup_pca_bin",
+      "unsup_vote_count"
+    ],
+    "rung2_meta": {
+      "best_C": 0.1,
+      "best_val_pr_auc": 0.9999918736314395,
+      "coef": [
+        6.642016471873969,
+        0.48227327575304163,
+        0.028158945615370995
+      ],
+      "intercept": -3.0444879986238385
+    },
+    "rung3_varB1_meta": {
+      "best_C": 10.0,
+      "best_val_pr_auc": 0.9999932448542593,
+      "coef": [
+        1.709631279819766,
+        -1.2991080164605289,
+        11.910396168578671,
+        0.5204632933142487,
+        -0.5317231635766771,
+        -0.09438785541185923,
+        0.0008227793639736455,
+        -0.033654843085625524
+      ],
+      "intercept": -1.6789289315981077
+    }
+  },
+  "systems": {
+    "unsup_isolation_forest": {
+      "val_thresholds": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 0.11355584114789963,
+          "val_fpr": 0.0009825236223764528,
+          "val_tpr": 0.0
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": 0.029101630672812462,
+          "val_fpr": 0.009992474287147755,
+          "val_tpr": 0.004511480708369806
+        }
+      },
+      "unseen_vs_benign_metrics": {
+        "n_rows": 48063,
+        "n_attack": 227,
+        "n_benign": 47836,
+        "pr_auc": 0.0343358494241433,
+        "roc_auc": 0.9330155380368977,
+        "bounded_roc_auc_1e2_std": 0.49748743718592964,
+        "bounded_roc_auc_1e2_norm": 0.0,
+        "operating_points": {
+          "fpr_0.001": {
+            "target_fpr": 0.001,
+            "threshold": 0.11355584114789963,
+            "tp": 0,
+            "fp": 50,
+            "tn": 47786,
+            "fn": 227,
+            "tpr": 0.0,
+            "fpr": 0.0010452378961451627,
+            "precision": 0.0,
+            "f1": 0.0,
+            "mcc": -0.0022230082820979993,
+            "fp_alerts_per_day": 330.83159127017313,
+            "total_alerts_per_day": 436.9215404781225
+          },
+          "fpr_0.01": {
+            "target_fpr": 0.01,
+            "threshold": 0.029101630672812462,
+            "tp": 0,
+            "fp": 494,
+            "tn": 47342,
+            "fn": 227,
+            "tpr": 0.0,
+            "fpr": 0.010326950413914206,
+            "precision": 0.0,
+            "f1": 0.0,
+            "mcc": -0.007019997598866955,
+            "fp_alerts_per_day": 3268.61612174931,
+            "total_alerts_per_day": 4316.78481992385
+          }
+        }
+      },
+      "unseen_family_recall": {
+        "fpr_0.001": {
+          "support": 227,
+          "detected": 0,
+          "missed": 227,
+          "recall": 0.0,
+          "wilson_ci_low": 0.0,
+          "wilson_ci_high": 0.016641113083928197
+        },
+        "fpr_0.01": {
+          "support": 227,
+          "detected": 0,
+          "missed": 227,
+          "recall": 0.0,
+          "wilson_ci_low": 0.0,
+          "wilson_ci_high": 0.016641113083928197
+        }
+      }
+    },
+    "unsup_pca_recon": {
+      "val_thresholds": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 4.410368919372559,
+          "val_fpr": 0.0009825236223764528,
+          "val_tpr": 0.0016833883240185846
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": 1.2843749523162842,
+          "val_fpr": 0.009971569529224851,
+          "val_tpr": 0.16120126590801967
+        }
+      },
+      "unseen_vs_benign_metrics": {
+        "n_rows": 48063,
+        "n_attack": 227,
+        "n_benign": 47836,
+        "pr_auc": 0.10872934151968182,
+        "roc_auc": 0.9520544312008761,
+        "bounded_roc_auc_1e2_std": 0.5859735248629047,
+        "bounded_roc_auc_1e2_norm": 0.17608731447718032,
+        "operating_points": {
+          "fpr_0.001": {
+            "target_fpr": 0.001,
+            "threshold": 4.410368919372559,
+            "tp": 0,
+            "fp": 35,
+            "tn": 47801,
+            "fn": 227,
+            "tpr": 0.0,
+            "fpr": 0.0007316665273016139,
+            "precision": 0.0,
+            "f1": 0.0,
+            "mcc": -0.0018596117053143286,
+            "fp_alerts_per_day": 231.5821138891212,
+            "total_alerts_per_day": 305.84507833468575
+          },
+          "fpr_0.01": {
+            "target_fpr": 0.01,
+            "threshold": 1.2843749523162842,
+            "tp": 80,
+            "fp": 499,
+            "tn": 47337,
+            "fn": 147,
+            "tpr": 0.3524229074889868,
+            "fpr": 0.010431474203528723,
+            "precision": 0.1381692573402418,
+            "f1": 0.19851116625310172,
+            "mcc": 0.21492783030734636,
+            "fp_alerts_per_day": 3301.6992808763275,
+            "total_alerts_per_day": 5059.551438736658
+          }
+        }
+      },
+      "unseen_family_recall": {
+        "fpr_0.001": {
+          "support": 227,
+          "detected": 0,
+          "missed": 227,
+          "recall": 0.0,
+          "wilson_ci_low": 0.0,
+          "wilson_ci_high": 0.016641113083928197
+        },
+        "fpr_0.01": {
+          "support": 227,
+          "detected": 80,
+          "missed": 147,
+          "recall": 0.3524229074889868,
+          "wilson_ci_low": 0.2932031298636399,
+          "wilson_ci_high": 0.41655437928447997
+        }
+      }
+    },
+    "rung1_single_best_tree": {
+      "val_thresholds": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 0.5382259488105774,
+          "val_fpr": 0.0004389999163809683,
+          "val_tpr": 0.9993266446703926
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": 0.05126376822590828,
+          "val_fpr": 0.009992474287147755,
+          "val_tpr": 1.0
+        }
+      },
+      "unseen_vs_benign_metrics": {
+        "n_rows": 48063,
+        "n_attack": 227,
+        "n_benign": 47836,
+        "pr_auc": 0.38650224091020885,
+        "roc_auc": 0.9821231166839123,
+        "bounded_roc_auc_1e2_std": 0.818404741573201,
+        "bounded_roc_auc_1e2_norm": 0.6386254357306701,
+        "operating_points": {
+          "fpr_0.001": {
+            "target_fpr": 0.001,
+            "threshold": 0.5382259488105774,
+            "tp": 0,
+            "fp": 4,
+            "tn": 47832,
+            "fn": 227,
+            "tpr": 0.0,
+            "fpr": 8.361903169161301e-05,
+            "precision": 0.0,
+            "f1": 0.0,
+            "mcc": -0.0006284607085491856,
+            "fp_alerts_per_day": 26.466527301613848,
+            "total_alerts_per_day": 34.9537232382498
+          },
+          "fpr_0.01": {
+            "target_fpr": 0.01,
+            "threshold": 0.05126376822590828,
+            "tp": 185,
+            "fp": 315,
+            "tn": 47521,
+            "fn": 42,
+            "tpr": 0.8149779735682819,
+            "fpr": 0.006584998745714525,
+            "precision": 0.37,
+            "f1": 0.5089408528198074,
+            "mcc": 0.5462522841028535,
+            "fp_alerts_per_day": 2084.239025002091,
+            "total_alerts_per_day": 4369.215404781225
+          }
+        }
+      },
+      "unseen_family_recall": {
+        "fpr_0.001": {
+          "support": 227,
+          "detected": 0,
+          "missed": 227,
+          "recall": 0.0,
+          "wilson_ci_low": 0.0,
+          "wilson_ci_high": 0.016641113083928197
+        },
+        "fpr_0.01": {
+          "support": 227,
+          "detected": 185,
+          "missed": 42,
+          "recall": 0.8149779735682819,
+          "wilson_ci_low": 0.7593700421575965,
+          "wilson_ci_high": 0.8601027368247748
+        }
+      }
+    },
+    "rung2_tree_plus_unsup_scores": {
+      "val_thresholds": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 1.635867867674381,
+          "val_fpr": 0.0006689522535329041,
+          "val_tpr": 0.9993939802033533
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": -4.9816234870841605,
+          "val_fpr": 0.009992474287147755,
+          "val_tpr": 1.0
+        }
+      },
+      "unseen_vs_benign_metrics": {
+        "n_rows": 48063,
+        "n_attack": 227,
+        "n_benign": 47836,
+        "pr_auc": 0.3136938946796773,
+        "roc_auc": 0.9810115729476593,
+        "bounded_roc_auc_1e2_std": 0.7858582367403448,
+        "bounded_roc_auc_1e2_norm": 0.5738578911132861,
+        "operating_points": {
+          "fpr_0.001": {
+            "target_fpr": 0.001,
+            "threshold": 1.635867867674381,
+            "tp": 0,
+            "fp": 5,
+            "tn": 47831,
+            "fn": 227,
+            "tpr": 0.0,
+            "fpr": 0.00010452378961451626,
+            "precision": 0.0,
+            "f1": 0.0,
+            "mcc": -0.0007026477430516524,
+            "fp_alerts_per_day": 33.08315912701731,
+            "total_alerts_per_day": 43.692154047812245
+          },
+          "fpr_0.01": {
+            "target_fpr": 0.01,
+            "threshold": -4.9816234870841605,
+            "tp": 172,
+            "fp": 317,
+            "tn": 47519,
+            "fn": 55,
+            "tpr": 0.7577092511013216,
+            "fpr": 0.006626808261560331,
+            "precision": 0.35173824130879344,
+            "f1": 0.4804469273743017,
+            "mcc": 0.5131433482649908,
+            "fp_alerts_per_day": 2097.4722886528975,
+            "total_alerts_per_day": 4273.092665876038
+          }
+        }
+      },
+      "unseen_family_recall": {
+        "fpr_0.001": {
+          "support": 227,
+          "detected": 0,
+          "missed": 227,
+          "recall": 0.0,
+          "wilson_ci_low": 0.0,
+          "wilson_ci_high": 0.016641113083928197
+        },
+        "fpr_0.01": {
+          "support": 227,
+          "detected": 172,
+          "missed": 55,
+          "recall": 0.7577092511013216,
+          "wilson_ci_low": 0.6979818309340373,
+          "wilson_ci_high": 0.8088595336879028
+        }
+      }
+    },
+    "rung3_varA_unsup_to_sup_meta": {
+      "val_thresholds": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 0.7652317174347993,
+          "val_fpr": 0.000585333221841291,
+          "val_tpr": 0.9983166116759814
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": 0.052834836837326926,
+          "val_fpr": 0.009992474287147755,
+          "val_tpr": 1.0
+        }
+      },
+      "unseen_vs_benign_metrics": {
+        "n_rows": 48063,
+        "n_attack": 227,
+        "n_benign": 47836,
+        "pr_auc": 0.42449157248998415,
+        "roc_auc": 0.9953757202011424,
+        "bounded_roc_auc_1e2_std": 0.8398290063086749,
+        "bounded_roc_auc_1e2_norm": 0.6812597225542629,
+        "operating_points": {
+          "fpr_0.001": {
+            "target_fpr": 0.001,
+            "threshold": 0.7652317174347993,
+            "tp": 0,
+            "fp": 11,
+            "tn": 47825,
+            "fn": 227,
+            "tpr": 0.0,
+            "fpr": 0.00022995233715193577,
+            "precision": 0.0,
+            "f1": 0.0,
+            "mcc": -0.0010422600904653493,
+            "fp_alerts_per_day": 72.78295007943808,
+            "total_alerts_per_day": 96.12273890518695
+          },
+          "fpr_0.01": {
+            "target_fpr": 0.01,
+            "threshold": 0.052834836837326926,
+            "tp": 197,
+            "fp": 341,
+            "tn": 47495,
+            "fn": 30,
+            "tpr": 0.8678414096916299,
+            "fpr": 0.007128522451710009,
+            "precision": 0.36617100371747213,
+            "f1": 0.5150326797385621,
+            "mcc": 0.5609142355591786,
+            "fp_alerts_per_day": 2256.2714524625803,
+            "total_alerts_per_day": 4701.275775544598
+          }
+        }
+      },
+      "unseen_family_recall": {
+        "fpr_0.001": {
+          "support": 227,
+          "detected": 0,
+          "missed": 227,
+          "recall": 0.0,
+          "wilson_ci_low": 0.0,
+          "wilson_ci_high": 0.016641113083928197
+        },
+        "fpr_0.01": {
+          "support": 227,
+          "detected": 197,
+          "missed": 30,
+          "recall": 0.8678414096916299,
+          "wilson_ci_low": 0.8176056732256668,
+          "wilson_ci_high": 0.905834565166333
+        }
+      }
+    },
+    "rung3_varB1_oof_no_passthrough": {
+      "val_thresholds": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 4.777470538459892,
+          "val_fpr": 0.0009825236223764528,
+          "val_tpr": 0.9995286512692748
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": -6.178273704025353,
+          "val_fpr": 0.009992474287147755,
+          "val_tpr": 1.0
+        }
+      },
+      "unseen_vs_benign_metrics": {
+        "n_rows": 48063,
+        "n_attack": 227,
+        "n_benign": 47836,
+        "pr_auc": 0.40951777328817335,
+        "roc_auc": 0.9933823087914545,
+        "bounded_roc_auc_1e2_std": 0.8391570627028915,
+        "bounded_roc_auc_1e2_norm": 0.6799225547787541,
+        "operating_points": {
+          "fpr_0.001": {
+            "target_fpr": 0.001,
+            "threshold": 4.777470538459892,
+            "tp": 0,
+            "fp": 14,
+            "tn": 47822,
+            "fn": 227,
+            "tpr": 0.0,
+            "fpr": 0.0002926666109206455,
+            "precision": 0.0,
+            "f1": 0.0,
+            "mcc": -0.0011758646681167757,
+            "fp_alerts_per_day": 92.63284555564846,
+            "total_alerts_per_day": 122.3380313338743
+          },
+          "fpr_0.01": {
+            "target_fpr": 0.01,
+            "threshold": -6.178273704025353,
+            "tp": 203,
+            "fp": 320,
+            "tn": 47516,
+            "fn": 24,
+            "tpr": 0.8942731277533039,
+            "fpr": 0.0066895225353290405,
+            "precision": 0.3881453154875717,
+            "f1": 0.5413333333333333,
+            "mcc": 0.5865691199758168,
+            "fp_alerts_per_day": 2117.322184129108,
+            "total_alerts_per_day": 4570.199313401161
+          }
+        }
+      },
+      "unseen_family_recall": {
+        "fpr_0.001": {
+          "support": 227,
+          "detected": 0,
+          "missed": 227,
+          "recall": 0.0,
+          "wilson_ci_low": 0.0,
+          "wilson_ci_high": 0.016641113083928197
+        },
+        "fpr_0.01": {
+          "support": 227,
+          "detected": 203,
+          "missed": 24,
+          "recall": 0.8942731277533039,
+          "wilson_ci_low": 0.8475069566571741,
+          "wilson_ci_high": 0.9279170114396401
+        }
+      }
+    },
+    "rung3_varB2_oof_with_passthrough": {
+      "val_thresholds": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 0.5744030492655529,
+          "val_fpr": 0.00048080943222677484,
+          "val_tpr": 0.9997306578681571
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": 0.029141139802687788,
+          "val_fpr": 0.009992474287147755,
+          "val_tpr": 1.0
+        }
+      },
+      "unseen_vs_benign_metrics": {
+        "n_rows": 48063,
+        "n_attack": 227,
+        "n_benign": 47836,
+        "pr_auc": 0.382187318861517,
+        "roc_auc": 0.9707920472038643,
+        "bounded_roc_auc_1e2_std": 0.8242613872325351,
+        "bounded_roc_auc_1e2_norm": 0.6502801605927447,
+        "operating_points": {
+          "fpr_0.001": {
+            "target_fpr": 0.001,
+            "threshold": 0.5744030492655529,
+            "tp": 1,
+            "fp": 12,
+            "tn": 47824,
+            "fn": 226,
+            "tpr": 0.004405286343612335,
+            "fpr": 0.000250857095074839,
+            "precision": 0.07692307692307693,
+            "f1": 0.008333333333333335,
+            "mcc": 0.01732141441102512,
+            "fp_alerts_per_day": 79.39958190484154,
+            "total_alerts_per_day": 113.59960052431185
+          },
+          "fpr_0.01": {
+            "target_fpr": 0.01,
+            "threshold": 0.029141139802687788,
+            "tp": 199,
+            "fp": 389,
+            "tn": 47447,
+            "fn": 28,
+            "tpr": 0.8766519823788547,
+            "fpr": 0.008131950832009365,
+            "precision": 0.33843537414965985,
+            "f1": 0.48834355828220855,
+            "mcc": 0.5416877906419818,
+            "fp_alerts_per_day": 2573.8697800819464,
+            "total_alerts_per_day": 5138.197316022721
+          }
+        }
+      },
+      "unseen_family_recall": {
+        "fpr_0.001": {
+          "support": 227,
+          "detected": 1,
+          "missed": 226,
+          "recall": 0.004405286343612335,
+          "wilson_ci_low": 0.0007780649409238217,
+          "wilson_ci_high": 0.024527003093806773
+        },
+        "fpr_0.01": {
+          "support": 227,
+          "detected": 199,
+          "missed": 28,
+          "recall": 0.8766519823788547,
+          "wilson_ci_low": 0.8275034854892729,
+          "wilson_ci_high": 0.9132646628043319
+        }
+      }
+    }
+  }
+}
