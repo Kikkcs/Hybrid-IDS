@@ -98,6 +98,7 @@ All derived Parquet tables below were generated strictly read-only from `e:\IDS\
 | `data_derived/full_metadata.parquet` | `CICIDS2017_improved/*.csv` | `python -m src.nids.preprocess` | — | 2,097,293 | 86.16 | `A510B13B16DBFF6F972A0E1D1547CC33885DFEC96949E867087FA0A46B3CC16B` | 2026-12-02 |
 | `data_derived/dev_sample_15pct_features.parquet` | `full_features.parquet` | `python -m src.nids.preprocess` | 42 | 314,719 | 39.80 | `9E0C7A5152A9C19C61319B337060260598FBE681C275D427AA6E8891721294BA` | 2026-12-02 |
 | `data_derived/dev_sample_15pct_metadata.parquet` | `full_metadata.parquet` | `python -m src.nids.preprocess` | 42 | 314,719 | 14.59 | `A7AF680EB2400758979704D1E206AFA1B559FDDC3A4580D279674B52360ED7C4` | 2026-12-02 |
+| `artifacts/demo/sample_real_flows.csv` *(git-tracked demo sample; `test` + `open_world_only` only, zero IPs/ports)* | `dev_sample_15pct_*.parquet` | `python -m src.nids.export_demo` | 42 | 539 | 0.29 | `CEFB5A03312CE9754D3F5085EB18DC70DE7CE03DBA81B76601E6F9C3F27F04F5` | 2026-12-03 |
 
 ---
 

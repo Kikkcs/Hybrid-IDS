@@ -1,0 +1,308 @@
+{
+  "generated_at_utc": "2026-12-02T18:49:46.323533+00:00",
+  "git_commit": "f53ccdc",
+  "dataset_name": "CIC-IDS2017 Improved (KU Leuven DistriNet, IEEE CNS 2022)",
+  "dataset_release": "corrected",
+  "dataset_mode": "dev_15pct",
+  "seed": 42,
+  "feature_count": 82,
+  "feature_columns": [
+    "Protocol",
+    "Flow Duration",
+    "Total Fwd Packet",
+    "Total Bwd packets",
+    "Total Length of Fwd Packet",
+    "Total Length of Bwd Packet",
+    "Fwd Packet Length Max",
+    "Fwd Packet Length Min",
+    "Fwd Packet Length Mean",
+    "Fwd Packet Length Std",
+    "Bwd Packet Length Max",
+    "Bwd Packet Length Min",
+    "Bwd Packet Length Mean",
+    "Bwd Packet Length Std",
+    "Flow Bytes/s",
+    "Flow Packets/s",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Flow IAT Max",
+    "Flow IAT Min",
+    "Fwd IAT Total",
+    "Fwd IAT Mean",
+    "Fwd IAT Std",
+    "Fwd IAT Max",
+    "Fwd IAT Min",
+    "Bwd IAT Total",
+    "Bwd IAT Mean",
+    "Bwd IAT Std",
+    "Bwd IAT Max",
+    "Bwd IAT Min",
+    "Fwd PSH Flags",
+    "Bwd PSH Flags",
+    "Fwd URG Flags",
+    "Bwd URG Flags",
+    "Fwd RST Flags",
+    "Bwd RST Flags",
+    "Fwd Header Length",
+    "Bwd Header Length",
+    "Fwd Packets/s",
+    "Bwd Packets/s",
+    "Packet Length Min",
+    "Packet Length Max",
+    "Packet Length Mean",
+    "Packet Length Std",
+    "Packet Length Variance",
+    "FIN Flag Count",
+    "SYN Flag Count",
+    "RST Flag Count",
+    "PSH Flag Count",
+    "ACK Flag Count",
+    "URG Flag Count",
+    "CWR Flag Count",
+    "ECE Flag Count",
+    "Down/Up Ratio",
+    "Average Packet Size",
+    "Fwd Segment Size Avg",
+    "Bwd Segment Size Avg",
+    "Fwd Bytes/Bulk Avg",
+    "Fwd Packet/Bulk Avg",
+    "Fwd Bulk Rate Avg",
+    "Bwd Bytes/Bulk Avg",
+    "Bwd Packet/Bulk Avg",
+    "Bwd Bulk Rate Avg",
+    "Subflow Fwd Packets",
+    "Subflow Fwd Bytes",
+    "Subflow Bwd Packets",
+    "Subflow Bwd Bytes",
+    "FWD Init Win Bytes",
+    "Bwd Init Win Bytes",
+    "Fwd Act Data Pkts",
+    "Fwd Seg Size Min",
+    "Active Mean",
+    "Active Std",
+    "Active Max",
+    "Active Min",
+    "Idle Mean",
+    "Idle Std",
+    "Idle Max",
+    "Idle Min",
+    "ICMP Code",
+    "ICMP Type",
+    "Total TCP Flow Time"
+  ],
+  "daily_flow_rates": {
+    "mean_benign_flows_per_day": 316513.2,
+    "mean_total_flows_per_day": 419995.2
+  },
+  "thresholds": {
+    "rung1_rf": {
+      "fpr_0.001": {
+        "target_fpr": 0.001,
+        "threshold": 0.5194460146510546,
+        "val_fpr": 0.0009198093486077431,
+        "val_tpr": 0.9992704602732458
+      },
+      "fpr_0.01": {
+        "target_fpr": 0.01,
+        "threshold": 0.05937598868999075,
+        "val_fpr": 0.009992474287147755,
+        "val_tpr": 1.0
+      }
+    },
+    "unsup_if": {
+      "fpr_0.001": {
+        "target_fpr": 0.001,
+        "threshold": 0.11355583969366612,
+        "val_fpr": 0.0009825236223764528,
+        "val_tpr": 0.0005305743467303355
+      },
+      "fpr_0.01": {
+        "target_fpr": 0.01,
+        "threshold": 0.02910163082534467,
+        "val_fpr": 0.009992474287147755,
+        "val_tpr": 0.008621833134367953
+      }
+    },
+    "unsup_pca": {
+      "fpr_0.001": {
+        "target_fpr": 0.001,
+        "threshold": 4.4103689270418664,
+        "val_fpr": 0.0009825236223764528,
+        "val_tpr": 0.0016580448335322987
+      },
+      "fpr_0.01": {
+        "target_fpr": 0.01,
+        "threshold": 1.2843749895060028,
+        "val_fpr": 0.009971569529224851,
+        "val_tpr": 0.16441172569306273
+      }
+    }
+  },
+  "test_metrics_summary": {
+    "rung1_rf": {
+      "n_rows": 62914,
+      "n_attack": 15078,
+      "n_benign": 47836,
+      "pr_auc": 0.9998349201202975,
+      "roc_auc": 0.9999081226322843,
+      "bounded_roc_auc_1e2_std": 0.9991311989178555,
+      "bounded_roc_auc_1e2_norm": 0.9982710858465323,
+      "operating_points": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 0.5194460146510546,
+          "tp": 14977,
+          "fp": 15,
+          "tn": 47821,
+          "fn": 101,
+          "tpr": 0.9933014988725295,
+          "fpr": 0.0003135713688435488,
+          "precision": 0.9989994663820705,
+          "f1": 0.9961423345527103,
+          "mcc": 0.9949379863999426,
+          "fp_alerts_per_day": 99.24947738105193,
+          "total_alerts_per_day": 100082.14448930285
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": 0.05937598868999075,
+          "tp": 15071,
+          "fp": 328,
+          "tn": 47508,
+          "fn": 7,
+          "tpr": 0.999535747446611,
+          "fpr": 0.006856760598712267,
+          "precision": 0.9786999155789337,
+          "f1": 0.989008104472225,
+          "mcc": 0.9855904815247698,
+          "fp_alerts_per_day": 2170.255238732336,
+          "total_alerts_per_day": 102799.15574911785
+        }
+      }
+    },
+    "unsup_if": {
+      "n_rows": 62914,
+      "n_attack": 15078,
+      "n_benign": 47836,
+      "pr_auc": 0.589888958874609,
+      "roc_auc": 0.8947977013938979,
+      "bounded_roc_auc_1e2_std": 0.4984727550513215,
+      "bounded_roc_auc_1e2_norm": 0.0019607825521298227,
+      "operating_points": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 0.11355583969366612,
+          "tp": 0,
+          "fp": 50,
+          "tn": 47786,
+          "fn": 15078,
+          "tpr": 0.0,
+          "fpr": 0.0010452378961451627,
+          "precision": 0.0,
+          "f1": 0.0,
+          "mcc": -0.015833555084932414,
+          "fp_alerts_per_day": 330.83159127017313,
+          "total_alerts_per_day": 333.785167053438
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": 0.02910163082534467,
+          "tp": 71,
+          "fp": 494,
+          "tn": 47342,
+          "fn": 15007,
+          "tpr": 0.004708847327231728,
+          "fpr": 0.010326950413914206,
+          "precision": 0.1256637168141593,
+          "f1": 0.009077542670843188,
+          "mcc": -0.02542143322564161,
+          "fp_alerts_per_day": 3268.61612174931,
+          "total_alerts_per_day": 3771.7723877038497
+        }
+      }
+    },
+    "unsup_pca": {
+      "n_rows": 62914,
+      "n_attack": 15078,
+      "n_benign": 47836,
+      "pr_auc": 0.8100307433591182,
+      "roc_auc": 0.9587291303606286,
+      "bounded_roc_auc_1e2_std": 0.5348036662402859,
+      "bounded_roc_auc_1e2_norm": 0.07425929581816886,
+      "operating_points": {
+        "fpr_0.001": {
+          "target_fpr": 0.001,
+          "threshold": 4.4103689270418664,
+          "tp": 26,
+          "fp": 35,
+          "tn": 47801,
+          "fn": 15052,
+          "tpr": 0.0017243666268735908,
+          "fpr": 0.0007316665273016139,
+          "precision": 0.4262295081967213,
+          "f1": 0.0034348371755069692,
+          "mcc": 0.013615683270227653,
+          "fp_alerts_per_day": 231.5821138891212,
+          "total_alerts_per_day": 407.2179038051944
+        },
+        "fpr_0.01": {
+          "target_fpr": 0.01,
+          "threshold": 1.2843749895060028,
+          "tp": 2508,
+          "fp": 499,
+          "tn": 47337,
+          "fn": 12570,
+          "tpr": 0.1663350576999602,
+          "fpr": 0.010431474203528723,
+          "precision": 0.8340538742933156,
+          "f1": 0.2773569256289743,
+          "mcc": 0.31196070699042094,
+          "fp_alerts_per_day": 3301.6992808763275,
+          "total_alerts_per_day": 20073.839946593765
+        }
+      }
+    }
+  },
+  "artifacts": {
+    "demo_bundle.joblib": {
+      "size_bytes": 1520783,
+      "size_mb": 1.45,
+      "sha256": "BD76B0F2F04BEE4CB26FCD3FBEE1DCED408D347BD74116773AE40F74B193E764"
+    },
+    "sample_real_flows.csv": {
+      "rows": 539,
+      "size_bytes": 301734,
+      "size_kb": 294.7,
+      "sha256": "CEFB5A03312CE9754D3F5085EB18DC70DE7CE03DBA81B76601E6F9C3F27F04F5",
+      "splits_included": [
+        "open_world_only",
+        "test"
+      ],
+      "class_counts": {
+        "BENIGN": 200,
+        "Botnet": 22,
+        "DDoS": 25,
+        "DoS GoldenEye": 25,
+        "DoS Hulk": 25,
+        "DoS Slowhttptest": 25,
+        "DoS Slowloris": 25,
+        "FTP-Patator": 25,
+        "Heartbleed": 11,
+        "Infiltration": 25,
+        "Infiltration - Portscan": 25,
+        "Portscan": 25,
+        "SSH-Patator": 25,
+        "Web Attack - Brute Force": 25,
+        "Web Attack - SQL Injection": 13,
+        "Web Attack - XSS": 18
+      }
+    }
+  },
+  "streamlit_community_cloud_limits_verified_2026_12_03": {
+    "source": "Official Streamlit Documentation (docs.streamlit.io)",
+    "ram_approx": "~690 MB-1 GB baseline up to ~2.7 GB ceiling (shared pool)",
+    "cpu_approx": "0.078 to 2 cores",
+    "storage_approx": "Up to 50 GB",
+    "python_default": "3.12 (active security-supported versions selectable in Advanced Settings)"
+  }
+}

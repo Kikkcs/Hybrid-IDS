@@ -1,27 +1,165 @@
-# Leak-Free Mixed-Algorithm NIDS Benchmark
+# Leak-Free Mixed-Algorithm Network Intrusion Detection System (NIDS)
 
-A reproducible, strictly leak-free benchmark and Streamlit demo for a mixed-algorithm Network Intrusion Detection System (tree baselines + benign-only unsupervised detectors + out-of-fold stacking) evaluated on the corrected **CIC-IDS2017 Improved** dataset (Liu et al., IEEE CNS 2022).
+A reproducible, defensive, offline ML-security benchmark evaluating supervised tree models, benign-only unsupervised anomaly detectors, and leak-free out-of-fold (OOF) stacking on the corrected **CIC-IDS2017 Improved** dataset (KU Leuven DistriNet, IEEE CNS 2022).
 
-> **Project Status**: Phase 0 (Repository setup & dataset verification complete). No model results have been run yet.
+> **Core Principle**: Honest, reproducible benchmark numbers under a strict leak-free evaluation protocol—including negative results, operational daily alert budgets, per-class Wilson 95% confidence intervals, and open-world unseen-family stress tests. No synthetic, augmented, simulated, or PCAP-regenerated data is used anywhere.
 
-## Core Principles
-- **Real user-provided data only**: Raw CSVs live in `CICIDS2017_improved/` (strictly read-only, git-ignored). Zero synthetic, augmented, or PCAP-regenerated rows.
-- **Leak-free evaluation**: Identifiers (`id`, `Flow ID`, `Src/Dst IP`, `Src/Dst Port`, `Timestamp`) are stripped into a separate metadata table; preprocessing, feature filtering, hyperparameters, and alert thresholds are fit on `train`/`val` only.
-- **Honest reporting**: Every reported number will be tied to a git commit, config, and 5-seed run under [`EXPERIMENTS.md`](EXPERIMENTS.md), including negative results.
+---
 
-## Repository Layout
-```text
-├── configs/            # Dataset and experiment protocol YAML configs
-├── notebooks/          # Thin Google Colab runner notebooks (bootstrap, heavy runs)
-├── src/nids/           # Importable Python modules (all core logic)
-├── tests/              # Real-row unit & leakage tests (Phase 2+)
-├── artifacts/          # Saved demo artifacts and logged result CSVs (Phase 3+)
-├── data_derived/       # Git-ignored cleaned Parquet & splits (Phase 2+)
-├── DATA_SOURCES.md     # Dataset provenance, SHA-256 hashes, and raw class counts
-├── EXPERIMENTS.md      # Approved experiment protocol (P1–P9)
-└── requirements.txt    # Pinned dependencies for local dev and Colab
+## 1. Dataset Provenance & Phase 1 Audit Summary
+
+- **Dataset**: `CIC-IDS2017 Improved` (corrected release by KU Leuven DistriNet accompanying Liu et al., IEEE CNS 2022; see [DATA_SOURCES.md](DATA_SOURCES.md) for raw SHA-256 checksums and exact per-day class counts).
+- **Raw files (read-only, git-ignored)**: 5 daily CSVs (`monday.csv`–`friday.csv`), `2,099,976` rows, `91` columns (`7` metadata/identifiers, `2` label/attempted columns, `82` numeric flow features).
+- **Verified Phase 1 audit findings** (`commit efc241b`, [audit_summary.json](artifacts/phase1_audit/audit_summary.json)):
+  - **Unsorted raw CSVs**: `937,776` backward timestamp steps across the 5 daily files → explicit chronological sorting by `(Timestamp, day, id)` is mandatory before splitting.
+  - **Data quality**: `0` NaNs, `0` constant features, `5` `+Inf` rows (`0.00024%`, all `BENIGN`).
+  - **Duplicates & label conflicts**: `0` exact full-row duplicates (excluding `id`); `384,764` (`18.32%`) feature-only duplicates (mostly identical short scan/DDoS flows); `2,678` binary `BENIGN`-vs-`ATTACK` label-conflicting rows (`14` feature vectors) under `relabel_as_benign`.
+  - **Operational daily flow rate**: Mean `419,995.2` total flows/day and **`316,513.2` benign flows/day**, anchoring our operating points:
+    - `FPR = 1e-3` (0.1%) ≈ **`316.5` false alerts/day**
+    - `FPR = 1e-2` (1.0%) ≈ **`3,165.1` false alerts/day**
+- **Phase 2 cleaned dataset** (`commit c0256dd`, [prep_manifest.json](artifacts/phase2_prep/prep_manifest.json)):
+  - `2,099,976` raw → `11,979` `Attempted` flows relabelled to `BENIGN` (per Liu et al., IEEE CNS 2022) → dropped `5` `+Inf` + `2,678` binary label conflicts → **`2,097,293` cleaned rows** (`1,594,525` `BENIGN`, `502,768` confirmed `ATTACK`).
+  - Strict chronological **60% train / 20% val / 20% test** per `(day, label_clean)` stratum (`strict_ts_order_verified = True` across all 20 strata) + 5 chronological `oof_block` groups inside `train` for `GroupKFold` OOF stacking.
+  - 5 tiny classes (`< 100` confirmed flows: `Heartbleed` n=11, `SQL Injection` n=13, `XSS` n=18, `Infiltration` n=36, `Web Attack - Brute Force` n=73) isolated in `open_world_only` (`151` rows) for Phase 5.
+  - Seeded (`seed=42`) **15% real-row dev sample**: `314,719` rows (`188,740` train / `62,914` val / `62,914` test / `151` `open_world_only`).
+
+---
+
+## 2. Non-Negotiable Protocol (`P1–P9`)
+
+Full governance rules live in [EXPERIMENTS.md](EXPERIMENTS.md) and [configs/experiments.yaml](configs/experiments.yaml):
+- **P1**: `id`, `Flow ID`, `Src IP`, `Src Port`, `Dst IP`, `Dst Port`, `Timestamp`, `Label`, and `Attempted Category` are strictly excluded from model features `X` (82 float32 flow features only), enforced programmatically by `assert_feature_hygiene` and verified by unit tests.
+- **P2**: Chronological splits without random shuffling; all scalers/models fit on `train` only; test touched once per finalized `(model, seed)`.
+- **P3**: Hyperparameters and operating thresholds (`FPR = 1e-3`, `1e-2`) selected strictly on validation benign rows.
+- **P4**: OOF meta-features generated strictly via `GroupKFold` over chronological `oof_block`s (avoiding `TimeSeriesSplit` + `cross_val_predict`); unsupervised detectors (`IsolationForest`, `PCA` reconstruction error) fit strictly on **benign-only** training rows.
+- **P5**: Leave-One-Family-Out (LOFO) through the entire pipeline (`Portscan` + `Infiltration - Portscan` unified as `Portscan_All`), reporting unseen-family recall with exact Wilson 95% CIs.
+- **P6**: PR-AUC, ROC-AUC, bounded ROC-AUC (`max_fpr=0.01`), MCC, per-class recall/specificity + Wilson CIs, daily alert volume, unseen-in-train feature diagnostics, multi-seed `mean ± std`, and paired Wilcoxon signed-rank tests.
+- **P8 (Cross-Dataset)**: **`NOT RUN`** (no second dataset supplied).
+- **Perturbation / Robustness**: **`NOT APPROVED`** (modifies rows; not run).
+
+---
+
+## 3. Logged Benchmark Results (`15% Real-Row Dev Sample`, Verbatim)
+
+> **Scope Note**: All tables below come from logged local runs on the verified **15% real-row dev sample (`dev_15pct`, `314,719` rows)** using scikit-learn models (`xgboost` and `lightgbm` require the Google Colab full run via `notebooks/01_phase3_baselines.ipynb`–`03_phase5_open_world.ipynb`). All numbers are reported verbatim from logged CSV artifacts without spin.
+
+### 3.1 Phase 3 — Known-Attack Baselines (Protocol P7)
+*Run: `dev_15pct`, commit `f9fee5f`, 5 fixed seeds `[42, 137, 256, 512, 1024]`, source: [baselines_summary.csv](artifacts/phase3_baselines_dev/baselines_summary.csv)*
+
+| Model | PR-AUC (test) | Bounded AUC≤1e-2 | TPR @ 1e-3 | FPR @ 1e-3 | Prec @ 1e-3 | MCC @ 1e-3 | FP Alerts/day @ 1e-3 | TPR @ 1e-2 | FPR @ 1e-2 | MCC @ 1e-2 | Unseen-in-Train PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `threshold_rule` (`RST Flag Count`) | 0.6853 ± 0.0000 | 0.0151 ± 0.0000 | 0.0003 ± 0.0000 | 0.00219 ± 0.00000 | 0.0367 ± 0.0000 | -0.0198 ± 0.0000 | 694.7 ± 0.0 | 0.0763 ± 0.0000 | 0.01085 ± 0.00000 | 0.1739 ± 0.0000 | 0.6171 ± 0.0000 |
+| `logistic_regression` (`C=10.0`, log-odds) | 0.9904 ± 0.0000 | 0.8564 ± 0.0000 | 0.0160 ± 0.0000 | 0.00010 ± 0.00000 | 0.9797 ± 0.0000 | 0.1086 ± 0.0000 | 33.1 ± 0.0 | 0.9861 ± 0.0000 | 0.00642 ± 0.00000 | 0.9775 ± 0.0000 | 0.9875 ± 0.0000 |
+| `decision_tree` (`depth=None, min_leaf=50`) | 0.9982 ± 0.0002 | 0.9891 ± 0.0024 | 0.9807 ± 0.0001 | 0.00022 ± 0.00005 | 0.9993 ± 0.0001 | 0.9868 ± 0.0001 | 68.8 ± 14.5 | 0.9976 ± 0.0001 | 0.00487 ± 0.00028 | 0.9883 ± 0.0005 | 0.9965 ± 0.0003 |
+| `random_forest` (`150 trees, min_leaf=5`) | 0.9999 ± 0.0001 | 0.9984 ± 0.0001 | 0.9935 ± 0.0005 | 0.00021 ± 0.00009 | 0.9993 ± 0.0003 | 0.9953 ± 0.0004 | 67.5 ± 27.4 | 0.9996 ± 0.0000 | 0.00715 ± 0.00021 | 0.9850 ± 0.0004 | 0.9997 ± 0.0001 |
+| `xgboost` | *PENDING COLAB* | — | — | — | — | — | — | — | — | — | — |
+| `lightgbm` | *PENDING COLAB* | — | — | — | — | — | — | — | — | — | — |
+
+#### Per-Class Recall / Specificity at `FPR = 1e-3` (5-Seed Mean)
+*Source: [baselines_per_class_summary.csv](artifacts/phase3_baselines_dev/baselines_per_class_summary.csv)*
+
+| Class | Test Support | `threshold_rule` | `logistic_regression` | `decision_tree` | `random_forest` |
+|---|---:|---:|---:|---:|---:|
+| `BENIGN` (Specificity) | 47,836 | 0.9978 | 0.9999 | 0.9998 | 0.9998 |
+| `Botnet` | 22 | 0.0000 | 0.0000 | 0.0000 | 1.0000 |
+| `DDoS` | 2,854 | 0.0000 | 0.0519 | 0.9888 | 0.9986 |
+| `DoS GoldenEye` | 227 | 0.0000 | 0.0617 | 0.7991 | 0.9982 |
+| `DoS Hulk` | 4,754 | 0.0008 | 0.0076 | 0.9952 | 1.0000 |
+| `DoS Slowhttptest` | 52 | 0.0000 | 0.0000 | 0.1346 | 0.5192 |
+| `DoS Slowloris` | 116 | 0.0000 | 0.0000 | 0.5690 | 0.6483 |
+| `FTP-Patator` | 119 | 0.0000 | 0.0000 | 0.9496 | 0.9882 |
+| `Infiltration - Portscan` | 2,152 | 0.0000 | 0.0074 | 0.9847 | 0.9958 |
+| `Portscan` | 4,693 | 0.0000 | 0.0058 | 0.9945 | 0.9978 |
+| `SSH-Patator` | 89 | 0.0000 | 0.0000 | 0.8989 | 0.9213 |
+
+---
+
+### 3.2 Phase 4 — Leak-Free OOF Stacking & Ablation Ladder (Protocols P4 & P9)
+*Run: `dev_15pct`, commit `904a20b`, 5 fixed seeds `[42, 137, 256, 512, 1024]`, source: [ablation_summary.csv](artifacts/phase4_stacking_dev/ablation_summary.csv) & [ablation_deltas_vs_rung1.csv](artifacts/phase4_stacking_dev/ablation_deltas_vs_rung1.csv)*
+
+| System | PR-AUC (test) | Bounded AUC≤1e-2 | TPR @ 1e-3 | FPR @ 1e-3 | MCC @ 1e-3 | FP Alerts/day @ 1e-3 | TPR @ 1e-2 | Δ TPR@1e-3 vs. Rung 1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `unsup_isolation_forest` | 0.6320 ± 0.0279 | 0.0029 ± 0.0017 | 0.0000 ± 0.0000 | 0.00107 ± 0.00009 | -0.0160 ± 0.0007 | 340.1 ± 27.5 | 0.0147 ± 0.0171 | -0.9938 ± 0.0006 |
+| `unsup_pca_recon` | 0.8099 ± 0.0002 | 0.0744 ± 0.0002 | 0.0017 ± 0.0000 | 0.00073 ± 0.00001 | 0.0137 ± 0.0002 | 230.3 ± 3.0 | 0.1659 ± 0.0015 | -0.9921 ± 0.0006 |
+| `rung1_single_best_tree` (`RF`) | 0.9999 ± 0.0001 | 0.9984 ± 0.0001 | 0.9938 ± 0.0006 | 0.00023 ± 0.00010 | 0.9955 ± 0.0005 | 71.5 ± 31.5 | 0.9995 ± 0.0000 | *(baseline)* |
+| `rung2_tree_plus_unsup_scores` | 0.9998 ± 0.0000 | 0.9983 ± 0.0001 | 0.9939 ± 0.0006 | 0.00024 ± 0.00007 | 0.9955 ± 0.0004 | 75.4 ± 22.7 | 0.9995 ± 0.0001 | +0.00004 ± 0.00008 |
+| `rung3_varA_unsup_to_sup_meta` | 0.9999 ± 0.0001 | 0.9981 ± 0.0001 | 0.9921 ± 0.0007 | 0.00010 ± 0.00008 | 0.9946 ± 0.0003 | 33.1 ± 26.9 | 0.9996 ± 0.0000 | -0.00172 ± 0.00098 |
+| `rung3_varB1_oof_no_passthrough` | 0.9997 ± 0.0001 | 0.9982 ± 0.0002 | 0.9941 ± 0.0005 | 0.00031 ± 0.00006 | 0.9955 ± 0.0004 | 96.6 ± 19.1 | 0.9994 ± 0.0001 | +0.00027 ± 0.00022 |
+| `rung3_varB2_oof_with_passthrough` | 0.9998 ± 0.0000 | 0.9988 ± 0.0002 | 0.9964 ± 0.0007 | 0.00026 ± 0.00002 | 0.9971 ± 0.0004 | 80.7 ± 7.2 | 0.9995 ± 0.0002 | +0.00253 ± 0.00073 |
+
+---
+
+### 3.3 Phase 5 — Open-World Leave-One-Family-Out (Protocol P5)
+*Run: `dev_15pct`, commit `a1bc8b8`, `seed=42`, source: [lofo_aggregate_by_system.csv](artifacts/phase5_open_world_dev/lofo_aggregate_by_system.csv), [lofo_per_family_summary.csv](artifacts/phase5_open_world_dev/lofo_per_family_summary.csv), & [lofo_wilcoxon_vs_rung1.csv](artifacts/phase5_open_world_dev/lofo_wilcoxon_vs_rung1.csv)*
+
+| Scope | System | Mean Rec@1e-3 | Median Rec@1e-3 | Zero-Rec (@1e-3) | Mean Rec@1e-2 | Zero-Rec (@1e-2) | Mean Unseen PR-AUC | Wilcoxon p vs. Rung 1 (`Rec@1e-3` / `Rec@1e-2`) |
+|---|---|---:|---:|---:|---:|---:|---:|---|
+| **9 Major LOFO** | `unsup_isolation_forest` | 0.0000 | 0.0000 | 9 / 9 | 0.1046 | 7 / 9 | 0.1413 | n/a (<6 diffs) / `p=0.0156` (worse) |
+| **9 Major LOFO** | `unsup_pca_recon` | 0.0004 | 0.0000 | 8 / 9 | 0.1419 | 3 / 9 | 0.2317 | n/a (<6 diffs) / `p=0.0156` (worse) |
+| **9 Major LOFO** | `rung1_single_best_tree` (`RF`) | 0.2087 | 0.0449 | 4 / 9 | 0.7395 | 2 / 9 | 0.5102 | *(baseline)* |
+| **9 Major LOFO** | `rung2_tree_plus_unsup_scores` | 0.2093 | 0.0025 | 4 / 9 | 0.6606 | 2 / 9 | 0.4711 | n/a / n/a (all-14 `@1e-2 p=0.0277` worse) |
+| **9 Major LOFO** | `rung3_varA_unsup_to_sup_meta` | 0.2147 | 0.1180 | 4 / 9 | 0.7456 | 2 / 9 | 0.5143 | n/a / n/a |
+| **9 Major LOFO** | `rung3_varB1_oof_no_passthrough` | 0.2175 | 0.1264 | 4 / 9 | 0.7390 | 2 / 9 | 0.4971 | n/a / n/a |
+| **9 Major LOFO** | `rung3_varB2_oof_with_passthrough` | 0.3108 | 0.0466 | 3 / 9 | 0.6855 | 2 / 9 | 0.4956 | `p=0.0313` (higher @1e-3) / n/a (lower @1e-2) |
+| **5 Tiny Unseen** | `unsup_isolation_forest` | **0.2667** | 0.0000 | 3 / 5 | 0.3167 | 2 / 5 | 0.1854 | Caught `Heartbleed` 11/11 (`[0.741, 1.000]`), `Infiltration` 12/36 (`[0.202, 0.497]`) @1e-3 |
+| **5 Tiny Unseen** | `unsup_pca_recon` | 0.0611 | 0.0000 | 4 / 5 | 0.6667 | 1 / 5 | 0.0971 | Caught `Infiltration` 11/36 @1e-3; `Brute Force` 0.973, `XSS` 0.944 @1e-2 |
+| **5 Tiny Unseen** | `rung1_single_best_tree` (`RF`) | 0.0000 | 0.0000 | 5 / 5 | **0.8640** | 0 / 5 | 0.0553 | 0/5 detected @1e-3; 5/5 detected @1e-2 |
+| **5 Tiny Unseen** | `rung3_varB2_oof_with_passthrough` | 0.0154 | 0.0000 | 4 / 5 | 0.4113 | 1 / 5 | 0.0440 | Degraded `Web Brute Force` (`0.795 → 0.014`) & `XSS` (`0.944 → 0.000`) @1e-2 |
+
+- **Protocol P8 (Cross-Dataset)**: `NOT RUN` (no second dataset supplied).
+- **Perturbation / Robustness**: `NOT APPROVED` (not run).
+
+---
+
+## 4. Honest Limitations & Negative Results
+
+1. **Dev-sample scope (`dev_15pct`)**: Local results above are from the seeded 15% real-row dev sample (`314,719` rows) without `xgboost`/`lightgbm`, and Phase 5 ran `seed=42` locally. Full 2.1M-row, 5-seed benchmarks (including `xgboost` & `lightgbm`) are ready to run on Google Colab via notebooks `01`–`03`.
+2. **Testbed host-disjointness impossibility**: Phase 1 proved that **12 of 15 attack families** in CIC-IDS2017 share the exact same single attacker IP (`172.16.0.1`) and victim server IP (`192.168.10.50`/`.51`), and those IPs also appear in `BENIGN` traffic. True host-disjoint splitting for attacks is therefore impossible on CIC-IDS2017; identifier hygiene (P1), strict chronological splitting (P2), and LOFO (P5) mitigate—but cannot eliminate—testbed topology bias.
+3. **Day/family confounding**: Every attack family occurs on a single day in a 7–115 minute burst, so splitting by calendar day confounds time with attack family.
+4. **Known-attack vs. open-world cliff**: A single tree scoring `0.9938` TPR@`1e-3` on known families drops to `0.2087` mean recall across 9 held-out major families (and `0.0000` on 4 of 9 major families + all 5 tiny families).
+5. **Stacking does not universally earn its complexity**:
+   - On known attacks, Rung 2, Variant A, and Variant B1 gave zero or negative gain over Rung 1.
+   - In open-world LOFO, Variant B2 improved recall at `FPR = 1e-3` on closely related unseen DoS variants (`DoS Hulk 0.251 → 0.788`, `DoS Slowhttptest 0.212 → 0.558`), **but** substantially degraded recall at `FPR = 1e-2` on genuinely different unseen families (`Portscan_All 0.858 → 0.329`, `Web Brute Force 0.795 → 0.014`, `XSS 0.944 → 0.000`).
+   - Every system scored `0.000` on unseen `Botnet` and `SSH-Patator` at both operating points.
+6. **No cross-dataset generalization verified yet**: Protocol P8 remains `NOT RUN` until a second dataset is supplied by the user.
+
+---
+
+## 5. Reproducibility Guide
+
+### A. Local Dev & Tests (Windows / Python 3.13)
+```bash
+# 1. Verify all 19 real-row leakage, metric, stacking, LOFO, and demo tests
+python -m pytest -v
+
+# 2. Re-run phases from scratch (reads CICIDS2017_improved/ strictly read-only)
+python -m src.nids.audit
+python -m src.nids.preprocess
+python -m src.nids.baselines --output-dir artifacts/phase3_baselines_dev --rf-n-estimators 150
+python -m src.nids.stacking --output-dir artifacts/phase4_stacking_dev --rf-n-estimators 100 --if-n-estimators 100
+python -m src.nids.open_world --output-dir artifacts/phase5_open_world_dev --seeds 42 --rf-n-estimators 80 --if-n-estimators 100
+python -m src.nids.export_demo
 ```
 
-## Workflow
-- **Local development**: Runs on a seeded 10–20% sample of real rows for fast debugging and leakage unit tests.
-- **Heavy training**: Runs on Google Colab (free tier) using [`notebooks/00_colab_bootstrap.ipynb`](notebooks/00_colab_bootstrap.ipynb) with Parquet files and checkpoints stored in Google Drive.
+### B. Full-Dataset 5-Seed Runs on Google Colab (Free Tier)
+1. Upload **only** the two compact Phase 2 Parquet files (`324.44 MB` total—do NOT upload the 1.15 GB raw CSVs) to Google Drive at `MyDrive/nids_project/data_derived/`:
+   - `full_features.parquet` (`238.28 MB`, SHA-256: `34B6291151BA4F83F27C2A40419BCD1AAD21F353F23B7542BDD4ADC33E57E5F2`)
+   - `full_metadata.parquet` (`86.16 MB`, SHA-256: `A510B13B16DBFF6F972A0E1D1547CC33885DFEC96949E867087FA0A46B3CC16B`)
+2. Push this repo to GitHub (or copy the repo folder without `CICIDS2017_improved/` and `data_derived/` to `MyDrive/nids_project/repo/`).
+3. Run the thin Colab notebooks in order (each verifies SHA-256 checksums before training and checkpoints every seed/family to Google Drive):
+   - `notebooks/01_phase3_baselines.ipynb` → `MyDrive/nids_project/artifacts/phase3_baselines_full/`
+   - `notebooks/02_phase4_stacking.ipynb` → `MyDrive/nids_project/artifacts/phase4_stacking_full/`
+   - `notebooks/03_phase5_open_world.ipynb` → `MyDrive/nids_project/artifacts/phase5_open_world_full/`
+4. Copy the resulting `phase*_full/` CSV summaries into `artifacts/` locally—`app.py` detects and renders them automatically.
+
+### C. Streamlit Demo (`app.py`) & Community Cloud Limits
+Run locally:
+```bash
+python -m streamlit run app.py
+```
+**Verified Streamlit Community Cloud Resource Limits** (`VERIFIED`: Official Streamlit Documentation `docs.streamlit.io`, checked `2026-12-03`):
+- **RAM**: Shared pool (~690 MB–1 GB baseline up to ~2.7 GB ceiling; exceeding triggers app restart).
+- **CPU**: 0.078 to 2 cores.
+- **Storage**: Up to 50 GB.
+- **Python**: Active security-supported versions (defaults to **Python 3.12**; select Python 3.13 in *Advanced settings* if matching `requirements.txt` pins).
+- **Artifact footprint**: `artifacts/demo/demo_bundle.joblib` is **`1.45 MB`** and `artifacts/demo/sample_real_flows.csv` is **`294.7 KB`** (`539` real held-out flows)—designed to run well below Community Cloud's baseline memory floor with zero raw captures uploaded.
