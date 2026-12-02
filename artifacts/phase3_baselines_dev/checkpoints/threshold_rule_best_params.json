@@ -1,0 +1,93 @@
+{
+  "feature_index": 47,
+  "feature_name": "RST Flag Count",
+  "sign": 1,
+  "selection_val_pr_auc": 0.697659458052677,
+  "val_trials": [
+    {
+      "feature_index": 47,
+      "feature_name": "RST Flag Count",
+      "sign": 1,
+      "train_roc_auc": 0.89609,
+      "val_pr_auc": 0.697659
+    },
+    {
+      "feature_index": 70,
+      "feature_name": "Fwd Seg Size Min",
+      "sign": 1,
+      "train_roc_auc": 0.839638,
+      "val_pr_auc": 0.655593
+    },
+    {
+      "feature_index": 40,
+      "feature_name": "Packet Length Min",
+      "sign": -1,
+      "train_roc_auc": 0.811616,
+      "val_pr_auc": 0.457951
+    },
+    {
+      "feature_index": 7,
+      "feature_name": "Fwd Packet Length Min",
+      "sign": -1,
+      "train_roc_auc": 0.811478,
+      "val_pr_auc": 0.457327
+    },
+    {
+      "feature_index": 0,
+      "feature_name": "Protocol",
+      "sign": -1,
+      "train_roc_auc": 0.810212,
+      "val_pr_auc": 0.456988
+    },
+    {
+      "feature_index": 11,
+      "feature_name": "Bwd Packet Length Min",
+      "sign": -1,
+      "train_roc_auc": 0.808757,
+      "val_pr_auc": 0.454444
+    },
+    {
+      "feature_index": 67,
+      "feature_name": "FWD Init Win Bytes",
+      "sign": 1,
+      "train_roc_auc": 0.77434,
+      "val_pr_auc": 0.528313
+    },
+    {
+      "feature_index": 46,
+      "feature_name": "SYN Flag Count",
+      "sign": 1,
+      "train_roc_auc": 0.773444,
+      "val_pr_auc": 0.418553
+    },
+    {
+      "feature_index": 8,
+      "feature_name": "Fwd Packet Length Mean",
+      "sign": -1,
+      "train_roc_auc": 0.769413,
+      "val_pr_auc": 0.601679
+    },
+    {
+      "feature_index": 55,
+      "feature_name": "Fwd Segment Size Avg",
+      "sign": -1,
+      "train_roc_auc": 0.769413,
+      "val_pr_auc": 0.601679
+    },
+    {
+      "feature_index": 64,
+      "feature_name": "Subflow Fwd Bytes",
+      "sign": -1,
+      "train_roc_auc": 0.750417,
+      "val_pr_auc": 0.589521
+    },
+    {
+      "feature_index": 4,
+      "feature_name": "Total Length of Fwd Packet",
+      "sign": -1,
+      "train_roc_auc": 0.721066,
+      "val_pr_auc": 0.583711
+    }
+  ],
+  "tune_elapsed_sec": 1.86
+}

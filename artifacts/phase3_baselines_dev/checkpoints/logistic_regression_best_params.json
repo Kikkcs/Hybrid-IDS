@@ -1,0 +1,59 @@
+{
+  "best_params": {
+    "C": 10.0,
+    "max_iter": 300
+  },
+  "best_val_pr_auc": 0.9717411089681549,
+  "tune_seed": 42,
+  "trials": [
+    {
+      "params": {
+        "C": 0.01,
+        "max_iter": 300
+      },
+      "val_pr_auc": 0.9571385888754498,
+      "extra": {
+        "n_iter": 46,
+        "score_type": "log_odds_decision_function"
+      },
+      "elapsed_sec": 0.74
+    },
+    {
+      "params": {
+        "C": 0.1,
+        "max_iter": 300
+      },
+      "val_pr_auc": 0.958325584375229,
+      "extra": {
+        "n_iter": 91,
+        "score_type": "log_odds_decision_function"
+      },
+      "elapsed_sec": 1.33
+    },
+    {
+      "params": {
+        "C": 1.0,
+        "max_iter": 300
+      },
+      "val_pr_auc": 0.963795981732197,
+      "extra": {
+        "n_iter": 132,
+        "score_type": "log_odds_decision_function"
+      },
+      "elapsed_sec": 1.82
+    },
+    {
+      "params": {
+        "C": 10.0,
+        "max_iter": 300
+      },
+      "val_pr_auc": 0.9717411089681549,
+      "extra": {
+        "n_iter": 222,
+        "score_type": "log_odds_decision_function"
+      },
+      "elapsed_sec": 3.05
+    }
+  ],
+  "tune_elapsed_sec": 6.94
+}

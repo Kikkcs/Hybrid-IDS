@@ -44,6 +44,7 @@ build/
 *.onnx
 *.pt
 *.pth
+*.npz
 !artifacts/demo/**
 
 # OS and IDE files

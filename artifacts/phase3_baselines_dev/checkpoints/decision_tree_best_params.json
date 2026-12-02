@@ -1,0 +1,107 @@
+{
+  "best_params": {
+    "max_depth": null,
+    "min_samples_leaf": 50
+  },
+  "best_val_pr_auc": 0.9995152374455732,
+  "tune_seed": 42,
+  "trials": [
+    {
+      "params": {
+        "max_depth": 6,
+        "min_samples_leaf": 10
+      },
+      "val_pr_auc": 0.9766653728236094,
+      "extra": {
+        "tree_depth": 6,
+        "n_leaves": 41
+      },
+      "elapsed_sec": 2.99
+    },
+    {
+      "params": {
+        "max_depth": 6,
+        "min_samples_leaf": 50
+      },
+      "val_pr_auc": 0.9779142975488999,
+      "extra": {
+        "tree_depth": 6,
+        "n_leaves": 34
+      },
+      "elapsed_sec": 3.38
+    },
+    {
+      "params": {
+        "max_depth": 10,
+        "min_samples_leaf": 10
+      },
+      "val_pr_auc": 0.9975114943423203,
+      "extra": {
+        "tree_depth": 10,
+        "n_leaves": 88
+      },
+      "elapsed_sec": 5.06
+    },
+    {
+      "params": {
+        "max_depth": 10,
+        "min_samples_leaf": 50
+      },
+      "val_pr_auc": 0.9978177284838624,
+      "extra": {
+        "tree_depth": 10,
+        "n_leaves": 68
+      },
+      "elapsed_sec": 4.75
+    },
+    {
+      "params": {
+        "max_depth": 16,
+        "min_samples_leaf": 10
+      },
+      "val_pr_auc": 0.9993905648580961,
+      "extra": {
+        "tree_depth": 16,
+        "n_leaves": 129
+      },
+      "elapsed_sec": 6.05
+    },
+    {
+      "params": {
+        "max_depth": 16,
+        "min_samples_leaf": 50
+      },
+      "val_pr_auc": 0.9994799075150078,
+      "extra": {
+        "tree_depth": 16,
+        "n_leaves": 101
+      },
+      "elapsed_sec": 5.98
+    },
+    {
+      "params": {
+        "max_depth": null,
+        "min_samples_leaf": 10
+      },
+      "val_pr_auc": 0.9988255952178532,
+      "extra": {
+        "tree_depth": 21,
+        "n_leaves": 155
+      },
+      "elapsed_sec": 6.32
+    },
+    {
+      "params": {
+        "max_depth": null,
+        "min_samples_leaf": 50
+      },
+      "val_pr_auc": 0.9995152374455732,
+      "extra": {
+        "tree_depth": 17,
+        "n_leaves": 106
+      },
+      "elapsed_sec": 5.6
+    }
+  ],
+  "tune_elapsed_sec": 40.13
+}

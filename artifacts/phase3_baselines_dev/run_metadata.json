@@ -1,0 +1,28 @@
+{
+  "generated_at_utc": "2026-12-02T16:12:06.842194+00:00",
+  "git_commit": "f9fee5f",
+  "dataset_mode": "dev_15pct",
+  "derived_dir": "E:\\IDS\\data_derived",
+  "feature_count": 82,
+  "split_sizes": {
+    "train": 188740,
+    "val": 62914,
+    "test": 62914
+  },
+  "seeds": [
+    42,
+    137,
+    256,
+    512,
+    1024
+  ],
+  "target_fprs": [
+    0.001,
+    0.01
+  ],
+  "completed_models": [
+    "logistic_regression"
+  ],
+  "skipped_models": {},
+  "rf_n_estimators": 150
+}
