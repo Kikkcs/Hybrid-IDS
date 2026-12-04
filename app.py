@@ -1,11 +1,3 @@
-"""Streamlit Demo — Leak-Free Mixed-Algorithm NIDS Benchmark & Artifact Explorer.
-
-Reads ONLY saved, versioned artifacts from ``artifacts/`` (zero training at runtime,
-zero raw captures, zero synthetic rows). Automatically displays full-dataset Colab
-results if present under ``artifacts/phase*_full/``, otherwise displays the verified
-local 15% real-row dev results with an explicit scope banner.
-"""
-
 from __future__ import annotations
 
 import json
@@ -100,9 +92,7 @@ def main() -> None:
         ]
     )
 
-    # ------------------------------------------------------------------
-    # Tab 1: Phase 3 Baselines
-    # ------------------------------------------------------------------
+ 
     with tab1:
         st.subheader(f"Phase 3 — Protocol P7 Baselines (`{p3_scope}`)")
         if p3_dir is None:
@@ -135,9 +125,7 @@ def main() -> None:
             piv.insert(0, "Test Support", support_map)
             st.dataframe(piv, use_container_width=True)
 
-    # ------------------------------------------------------------------
-    # Tab 2: Phase 4 Stacking & Ablation
-    # ------------------------------------------------------------------
+ 
     with tab2:
         st.subheader(f"Phase 4 — Protocol P4/P9 Stacking & Ablation Ladder (`{p4_scope}`)")
         if p4_dir is None:
@@ -164,9 +152,7 @@ def main() -> None:
             st.markdown("**Paired Deltas vs. `rung1_single_best_tree` (Negative values = worse than Rung 1)**")
             st.dataframe(p4_del.round(5), use_container_width=True, hide_index=True)
 
-    # ------------------------------------------------------------------
-    # Tab 3: Phase 5 Open-World LOFO
-    # ------------------------------------------------------------------
+ 
     with tab3:
         st.subheader(f"Phase 5 — Protocol P5 Open-World Leave-One-Family-Out (`{p5_scope}`)")
         st.info(
@@ -204,9 +190,7 @@ def main() -> None:
             st.markdown("**Paired Wilcoxon Signed-Rank Tests vs. `rung1_single_best_tree`**")
             st.dataframe(p5_wil.round(5), use_container_width=True, hide_index=True)
 
-    # ------------------------------------------------------------------
-    # Tab 4: Live Real-Flow Inspector (Saved Bundle on Real Held-Out Rows)
-    # ------------------------------------------------------------------
+ 
     with tab4:
         st.subheader("Live Offline Scoring on Real Held-Out Flows (`artifacts/demo/sample_real_flows.csv`)")
         st.caption(
@@ -264,7 +248,7 @@ def main() -> None:
                 }
             )
 
-            # Per-class detection rate summary on selected real rows
+       
             grp_rows = []
             for lbl, grp in scored.groupby("true_label", sort=True):
                 grp_rows.append(
