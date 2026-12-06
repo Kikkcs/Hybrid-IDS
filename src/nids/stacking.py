@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import gc
 import json
 from pathlib import Path
 import subprocess
@@ -133,7 +134,7 @@ def _make_supervised_estimator(
     if name == "random_forest":
         est = RandomForestClassifier(
             n_estimators=rf_n_estimators,
-            max_depth=None,
+            max_depth=20,
             min_samples_leaf=5,
             class_weight="balanced_subsample",
             n_jobs=-1,
@@ -259,6 +260,9 @@ def _generate_unsupervised_oof_and_refit(
                 "val_rows": int(len(va_idx)),
             }
         )
+        del X_tr_benign, y_tr_benign, if_det, pca_det
+        gc.collect()
+        print(f"    [unsup OOF] fold {fold_idx + 1}/{len(unique_groups)} done", flush=True)
 
     if not np.all(scored_counts == 1):
         raise AssertionError("Unsupervised OOF invariant failed: every train row must be scored once!")
@@ -278,6 +282,8 @@ def _generate_unsupervised_oof_and_refit(
         n_components=pca_n_components,
         random_state=seed,
     ).fit(X_all_benign, y_all_benign)
+    del X_all_benign, y_all_benign
+    gc.collect()
 
     val_if_s = if_full.score(X_val)
     val_pca_s = pca_full.score(X_val)
@@ -290,6 +296,8 @@ def _generate_unsupervised_oof_and_refit(
     U_test = assemble_unsup_meta_matrix(
         test_if_s, test_pca_s, if_full.predict_binary(test_if_s), pca_full.predict_binary(test_pca_s)
     )
+    del if_full, pca_full
+    gc.collect()
 
     return U_oof, U_val, U_test, fold_audit
 
@@ -360,6 +368,7 @@ def run_stacking_pipeline_for_split(
     sup_names = _available_supervised_base_names()
 
     # 1. Leak-free benign-only unsupervised OOF + full benign refit
+    print("  [step 1/4] Unsupervised OOF + benign refit (IsolationForest, PCA)...", flush=True)
     U_oof, U_val, U_test, unsup_audit = _generate_unsupervised_oof_and_refit(
         X_train=X_train,
         y_train=y_train,
@@ -379,7 +388,9 @@ def run_stacking_pipeline_for_split(
     sup_val_pr_aucs: dict[str, float] = {}
     sup_audit: dict[str, list[dict[str, Any]]] = {}
 
-    for bname in sup_names:
+    for idx_b, bname in enumerate(sup_names, start=1):
+        tb = time.perf_counter()
+        print(f"  [step 2/4] Supervised OOF + refit ({idx_b}/{len(sup_names)}): {bname}...", flush=True)
         _, score_fn = _make_supervised_estimator(
             bname, seed, y_train, rf_n_estimators=rf_n_estimators, gbdt_n_estimators=gbdt_n_estimators
         )
@@ -401,11 +412,17 @@ def run_stacking_pipeline_for_split(
         full_est.fit(X_train, y_train)
         val_s = full_score_fn(full_est, X_val)
         test_s = full_score_fn(full_est, X_test)
+        del full_est
+        gc.collect()
 
         S_oof_cols.append(oof_s.astype(np.float32))
         S_val_cols.append(val_s.astype(np.float32))
         S_test_cols.append(test_s.astype(np.float32))
         sup_val_pr_aucs[bname] = float(average_precision_score(y_val, val_s))
+        print(
+            f"    -> {bname} done in {time.perf_counter() - tb:.1f}s (val PR-AUC={sup_val_pr_aucs[bname]:.4f})",
+            flush=True,
+        )
 
     S_oof = np.column_stack(S_oof_cols).astype(np.float32)
     S_val = np.column_stack(S_val_cols).astype(np.float32)
@@ -449,6 +466,7 @@ def run_stacking_pipeline_for_split(
     meta_details["rung2_meta"] = r2_info
 
     # Rung 3 Variant A (Protocol P4a): Unsupervised base -> supervised tree meta on [X_orig + U_oof]
+    print(f"  [step 3/4] Fitting Rung 3A meta ({best_tree_name} on [X + unsup])...", flush=True)
     varA_tr = np.hstack([X_train, U_oof]).astype(np.float32)
     varA_va = np.hstack([X_val, U_val]).astype(np.float32)
     varA_te = np.hstack([X_test, U_test]).astype(np.float32)
@@ -460,6 +478,8 @@ def run_stacking_pipeline_for_split(
         "val": varA_score_fn(varA_est, varA_va),
         "test": varA_score_fn(varA_est, varA_te),
     }
+    del varA_tr, varA_va, varA_te, varA_est
+    gc.collect()
 
     # Rung 3 Variant B1 (Protocol P4b without passthrough): [S_oof + U_oof] -> LogisticRegression meta
     varB1_tr = np.hstack([S_oof, U_oof]).astype(np.float32)
@@ -468,8 +488,11 @@ def run_stacking_pipeline_for_split(
     b1_val_s, b1_test_s, b1_info = _fit_val_tuned_logreg_meta(varB1_tr, y_train, varB1_va, y_val, varB1_te, seed=seed)
     scores["rung3_varB1_oof_no_passthrough"] = {"val": b1_val_s, "test": b1_test_s}
     meta_details["rung3_varB1_meta"] = b1_info
+    del varB1_tr, varB1_va, varB1_te
+    gc.collect()
 
     # Rung 3 Variant B2 (Protocol P4b with passthrough): [X_orig + S_oof + U_oof] -> tree meta
+    print(f"  [step 4/4] Fitting Rung 3B2 passthrough meta ({best_tree_name} on [X + sup + unsup])...", flush=True)
     varB2_tr = np.hstack([X_train, S_oof, U_oof]).astype(np.float32)
     varB2_va = np.hstack([X_val, S_val, U_val]).astype(np.float32)
     varB2_te = np.hstack([X_test, S_test, U_test]).astype(np.float32)
@@ -481,6 +504,8 @@ def run_stacking_pipeline_for_split(
         "val": varB2_score_fn(varB2_est, varB2_va),
         "test": varB2_score_fn(varB2_est, varB2_te),
     }
+    del varB2_tr, varB2_va, varB2_te, varB2_est
+    gc.collect()
 
     return {
         "scores": scores,
@@ -679,6 +704,9 @@ def run_phase4_stacking(
     train_feat_hashes = set(
         zip(tr_meta["feat_hash_h1"].to_numpy().tolist(), tr_meta["feat_hash_h2"].to_numpy().tolist())
     )
+    # Free full DataFrames immediately (~1.5 GB RAM saved before fitting models on Colab)
+    del X_df, meta_df, tr_meta, tr_mask, va_mask, te_mask
+    gc.collect()
 
     git_commit = _get_git_commit()
 

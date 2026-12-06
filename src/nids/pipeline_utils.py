@@ -6,6 +6,7 @@ real-row unit tests in ``tests/test_leakage.py``.
 
 from __future__ import annotations
 
+import gc
 from pathlib import Path
 from typing import Any, Callable
 
@@ -196,6 +197,8 @@ def generate_group_oof_scores(
                 "benign_only_fit": benign_only_fit,
             }
         )
+        del est
+        gc.collect()
 
     if not np.all(scored_counts == 1):
         raise AssertionError("OOF invariant violated: every training row must be scored exactly once!")
