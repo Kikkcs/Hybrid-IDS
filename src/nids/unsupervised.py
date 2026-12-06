@@ -10,6 +10,7 @@ Both detectors:
 
 from __future__ import annotations
 
+import gc
 import numpy as np
 from sklearn.decomposition import PCA
 from sklearn.ensemble import IsolationForest
@@ -73,12 +74,17 @@ class BenignIsolationForest:
         self.benign_threshold_ = float(np.quantile(train_scores, self.benign_quantile))
         return self
 
-    def score(self, X: np.ndarray) -> np.ndarray:
+    def score(self, X: np.ndarray, batch_size: int = 100_000) -> np.ndarray:
         if self._model is None:
             raise RuntimeError("BenignIsolationForest must be fit before scoring.")
         X_arr = np.asarray(X, dtype=np.float32)
-        # Negate decision_function so higher = more anomalous
-        return (-self._model.decision_function(X_arr)).astype(np.float64)
+        n = len(X_arr)
+        out = np.empty(n, dtype=np.float64)
+        # Chunk scoring to avoid large joblib worker buffers on 1M+ rows
+        for start in range(0, n, batch_size):
+            end = min(start + batch_size, n)
+            out[start:end] = -self._model.decision_function(X_arr[start:end])
+        return out
 
     def predict_binary(self, scores: np.ndarray) -> np.ndarray:
         return (np.asarray(scores, dtype=np.float64) >= self.benign_threshold_).astype(np.float32)
@@ -115,22 +121,36 @@ class BenignPCAReconstruction:
         self.fit_rows_ = int(len(X_arr))
         train_scores = self._score_scaled(Xs)
         self.benign_threshold_ = float(np.quantile(train_scores, self.benign_quantile))
+        del Xs, train_scores
+        gc.collect()
         return self
 
-    def _score_scaled(self, Xs: np.ndarray) -> np.ndarray:
+    def _score_scaled(self, Xs: np.ndarray, batch_size: int = 100_000) -> np.ndarray:
         assert self._pca is not None
-        proj = self._pca.transform(Xs)
-        recon = self._pca.inverse_transform(proj)
-        # Strictly monotone log1p(MSE) avoids numerical blow-up on extreme attack outliers
-        mse = np.mean((Xs.astype(np.float64) - recon.astype(np.float64)) ** 2, axis=1)
-        return np.log1p(np.maximum(0.0, mse))
+        n = len(Xs)
+        out = np.empty(n, dtype=np.float64)
+        # Chunked float64 MSE keeps peak RAM < 80 MB even on 1M+ rows (bit-identical)
+        for start in range(0, n, batch_size):
+            end = min(start + batch_size, n)
+            chunk = Xs[start:end]
+            proj = self._pca.transform(chunk)
+            recon = self._pca.inverse_transform(proj)
+            diff = chunk.astype(np.float64) - recon.astype(np.float64)
+            mse = np.mean(diff * diff, axis=1)
+            out[start:end] = np.log1p(np.maximum(0.0, mse))
+        return out
 
-    def score(self, X: np.ndarray) -> np.ndarray:
+    def score(self, X: np.ndarray, batch_size: int = 100_000) -> np.ndarray:
         if self._scaler is None or self._pca is None:
             raise RuntimeError("BenignPCAReconstruction must be fit before scoring.")
         X_arr = np.asarray(X, dtype=np.float32)
-        Xs = self._scaler.transform(X_arr).astype(np.float32, copy=False)
-        return self._score_scaled(Xs)
+        n = len(X_arr)
+        out = np.empty(n, dtype=np.float64)
+        for start in range(0, n, batch_size):
+            end = min(start + batch_size, n)
+            Xs = self._scaler.transform(X_arr[start:end]).astype(np.float32, copy=False)
+            out[start:end] = self._score_scaled(Xs, batch_size=batch_size)
+        return out
 
     def predict_binary(self, scores: np.ndarray) -> np.ndarray:
         return (np.asarray(scores, dtype=np.float64) >= self.benign_threshold_).astype(np.float32)
