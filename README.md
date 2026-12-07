@@ -109,11 +109,75 @@ Full governance rules live in [EXPERIMENTS.md](EXPERIMENTS.md) and [configs/expe
 - **Protocol P8 (Cross-Dataset)**: `NOT RUN` (no second dataset supplied).
 - **Perturbation / Robustness**: `NOT APPROVED` (not run).
 
+### 3.4 Phase 4 — Full Dataset (`2,097,293` rows, XGBoost + LightGBM in the pool)
+*Run: `full`, 5 fixed seeds `[42, 137, 256, 512, 1024]`, run locally on Windows / Python 3.13 (RTX A1000 machine) with `--rf-n-estimators 100 --gbdt-n-estimators 300 --if-n-estimators 100`, source: [ablation_summary.csv](artifacts/phase4_stacking_full/ablation_summary.csv) & [ablation_deltas_vs_rung1.csv](artifacts/phase4_stacking_full/ablation_deltas_vs_rung1.csv)*
+
+| System | PR-AUC (test) | Bounded AUC≤1e-2 | TPR @ 1e-3 | FPR @ 1e-3 | MCC @ 1e-3 | FP Alerts/day @ 1e-3 | TPR @ 1e-2 | Δ TPR@1e-3 vs. Rung 1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `unsup_isolation_forest` | 0.6338 ± 0.0172 | 0.0047 ± 0.0048 | 0.0000 ± 0.0000 | 0.00088 ± 0.00005 | -0.0140 ± 0.0006 | 277.5 ± 14.4 | 0.0155 ± 0.0182 | -0.99900 ± 0.00030 |
+| `unsup_pca_recon` | 0.8184 ± 0.0002 | 0.0870 ± 0.0001 | 0.0016 ± 0.0000 | 0.00074 ± 0.00000 | 0.0115 ± 0.0000 | 233.8 ± 1.1 | 0.1950 ± 0.0004 | -0.99746 ± 0.00028 |
+| `rung1_single_best_tree` | 1.0000 ± 0.0000 | 0.9998 ± 0.0000 | 0.9990 ± 0.0003 | 0.00008 ± 0.00004 | 0.9992 ± 0.0001 | 24.4 ± 13.4 | 0.9999 ± 0.0000 | *(baseline)* |
+| `rung2_tree_plus_unsup_scores` | 0.9995 ± 0.0000 | 0.9984 ± 0.0001 | 0.9978 ± 0.0002 | 0.00074 ± 0.00006 | 0.9970 ± 0.0002 | 232.6 ± 19.6 | 0.9989 ± 0.0001 | -0.00120 ± 0.00025 |
+| `rung3_varA_unsup_to_sup_meta` | 1.0000 ± 0.0000 | 0.9997 ± 0.0000 | 0.9993 ± 0.0000 | 0.00020 ± 0.00013 | 0.9991 ± 0.0003 | 61.7 ± 41.5 | 0.9999 ± 0.0000 | +0.00027 ± 0.00029 |
+| `rung3_varB1_oof_no_passthrough` | 0.9998 ± 0.0000 | 0.9988 ± 0.0003 | 0.9974 ± 0.0001 | 0.00028 ± 0.00003 | 0.9977 ± 0.0001 | 87.3 ± 9.0 | 0.9992 ± 0.0002 | -0.00163 ± 0.00031 |
+| `rung3_varB2_oof_with_passthrough` | 1.0000 ± 0.0000 | 0.9997 ± 0.0001 | 0.9992 ± 0.0008 | 0.00035 ± 0.00026 | 0.9988 ± 0.0006 | 109.8 ± 83.6 | 0.9999 ± 0.0000 | +0.00019 ± 0.00101 |
+
+On known attacks no stacking variant beats the single best tree outside seed noise: Rung 2 and Variant B1 are consistently worse, Variant A and B2 are within one standard deviation.
+
+### 3.5 Phase 5 — Full Dataset Open-World LOFO (`seed=42` only)
+*Run: `full`, `seed=42` only (4 more seeds not yet run), `--rf-n-estimators 120 --gbdt-n-estimators 300 --if-n-estimators 120`, source: [lofo_aggregate_by_system.csv](artifacts/phase5_open_world_full/lofo_aggregate_by_system.csv), [lofo_per_family_summary.csv](artifacts/phase5_open_world_full/lofo_per_family_summary.csv) & [lofo_wilcoxon_vs_rung1.csv](artifacts/phase5_open_world_full/lofo_wilcoxon_vs_rung1.csv)*
+
+| Scope | System | n | Mean Rec@1e-3 | Median Rec@1e-3 | Zero-Rec (@1e-3) | Mean Rec@1e-2 | Zero-Rec (@1e-2) | Mean Unseen PR-AUC |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| major_lofo_9 | `unsup_isolation_forest` | 9 | 0.0038 | 0.0000 | 8 / 9 | 0.0943 | 5 / 9 | 0.1435 |
+| major_lofo_9 | `unsup_pca_recon` | 9 | 0.0004 | 0.0000 | 8 / 9 | 0.1667 | 2 / 9 | 0.2358 |
+| major_lofo_9 | `rung1_single_best_tree` | 9 | 0.3911 | 0.2566 | 2 / 9 | 0.7982 | 1 / 9 | 0.6811 |
+| major_lofo_9 | `rung2_tree_plus_unsup_scores` | 9 | 0.2842 | 0.0370 | 2 / 9 | 0.3410 | 2 / 9 | 0.3633 |
+| major_lofo_9 | `rung3_varA_unsup_to_sup_meta` | 9 | 0.5072 | 0.7128 | 2 / 9 | 0.8407 | 0 / 9 | 0.7306 |
+| major_lofo_9 | `rung3_varB1_oof_no_passthrough` | 9 | 0.3010 | 0.0747 | 3 / 9 | 0.5339 | 1 / 9 | 0.4625 |
+| major_lofo_9 | `rung3_varB2_oof_with_passthrough` | 9 | 0.5964 | 0.5687 | 1 / 9 | 0.8154 | 0 / 9 | 0.6791 |
+| tiny_open_world_5 | `unsup_isolation_forest` | 5 | 0.2667 | 0.0000 | 3 / 5 | 0.4889 | 2 / 5 | 0.0563 |
+| tiny_open_world_5 | `unsup_pca_recon` | 5 | 0.0611 | 0.0000 | 4 / 5 | 0.6667 | 1 / 5 | 0.0599 |
+| tiny_open_world_5 | `rung1_single_best_tree` | 5 | 0.0000 | 0.0000 | 5 / 5 | 0.4437 | 2 / 5 | 0.0152 |
+| tiny_open_world_5 | `rung2_tree_plus_unsup_scores` | 5 | 0.2263 | 0.0000 | 3 / 5 | 0.5000 | 2 / 5 | 0.0387 |
+| tiny_open_world_5 | `rung3_varA_unsup_to_sup_meta` | 5 | 0.0308 | 0.0000 | 4 / 5 | 0.5079 | 2 / 5 | 0.0077 |
+| tiny_open_world_5 | `rung3_varB1_oof_no_passthrough` | 5 | 0.0111 | 0.0000 | 4 / 5 | 0.2833 | 2 / 5 | 0.0028 |
+| tiny_open_world_5 | `rung3_varB2_oof_with_passthrough` | 5 | 0.1966 | 0.0000 | 3 / 5 | 0.5150 | 2 / 5 | 0.0244 |
+| all_unseen_14 | `unsup_isolation_forest` | 14 | 0.0977 | 0.0000 | 11 / 14 | 0.2352 | 7 / 14 | 0.1123 |
+| all_unseen_14 | `unsup_pca_recon` | 14 | 0.0221 | 0.0000 | 12 / 14 | 0.3453 | 3 / 14 | 0.1730 |
+| all_unseen_14 | `rung1_single_best_tree` | 14 | 0.2514 | 0.0025 | 7 / 14 | 0.6716 | 3 / 14 | 0.4433 |
+| all_unseen_14 | `rung2_tree_plus_unsup_scores` | 14 | 0.2635 | 0.0321 | 5 / 14 | 0.3978 | 4 / 14 | 0.2474 |
+| all_unseen_14 | `rung3_varA_unsup_to_sup_meta` | 14 | 0.3370 | 0.0739 | 6 / 14 | 0.7219 | 2 / 14 | 0.4724 |
+| all_unseen_14 | `rung3_varB1_oof_no_passthrough` | 14 | 0.1975 | 0.0016 | 7 / 14 | 0.4444 | 3 / 14 | 0.2983 |
+| all_unseen_14 | `rung3_varB2_oof_with_passthrough` | 14 | 0.4536 | 0.4841 | 4 / 14 | 0.7081 | 2 / 14 | 0.4453 |
+
+#### Per-Family Recall (`seed=42`, Rung 1 vs. Variant B2 vs. PCA)
+
+| Held-out family | Support | Rung 1 Rec@1e-3 | VarB2 Rec@1e-3 | Rung 1 Rec@1e-2 | VarB2 Rec@1e-2 | PCA Rec@1e-2 |
+|---|---:|---:|---:|---:|---:|---:|
+| `Botnet` | 147 | 0.000 | 0.524 | 0.939 | 1.000 | 0.061 |
+| `DDoS` | 19029 | 0.999 | 1.000 | 1.000 | 1.000 | 0.556 |
+| `DoS GoldenEye` | 1513 | 0.231 | 0.833 | 0.980 | 0.985 | 0.410 |
+| `DoS Hulk` | 31694 | 0.639 | 0.999 | 1.000 | 1.000 | 0.215 |
+| `DoS Slowhttptest` | 348 | 0.624 | 0.991 | 1.000 | 1.000 | 0.092 |
+| `DoS Slowloris` | 772 | 0.766 | 0.569 | 1.000 | 1.000 | 0.136 |
+| `FTP-Patator` | 794 | 0.005 | 0.166 | 1.000 | 1.000 | 0.000 |
+| `Portscan_All` | 45634 | 0.257 | 0.286 | 0.266 | 0.348 | 0.030 |
+| `SSH-Patator` | 592 | 0.000 | 0.000 | 0.000 | 0.005 | 0.000 |
+| `Heartbleed` | 11 | 0.000 | 0.000 | 0.727 | 1.000 | 1.000 |
+| `Infiltration` | 36 | 0.000 | 0.444 | 0.722 | 0.806 | 0.417 |
+| `Web Attack - Brute Force` | 73 | 0.000 | 0.000 | 0.000 | 0.000 | 0.973 |
+| `Web Attack - SQL Injection` | 13 | 0.000 | 0.538 | 0.769 | 0.769 | 0.000 |
+| `Web Attack - XSS` | 18 | 0.000 | 0.000 | 0.000 | 0.000 | 0.944 |
+
+- Wilcoxon (all 14 unseen families, one seed): Variant B2 vs. Rung 1 on `Rec@1e-3` mean diff `+0.2022`, `p=0.0166`; on `Rec@1e-2` mean diff `+0.0365`, `p=0.0277`. With a single seed these are indicative only.
+- Unsupervised detectors alone stay weak (PCA mean `Rec@1e-3` `0.0004` on the 9 major families).
+
 ---
 
 ## 4. Honest Limitations & Negative Results
 
-1. **Dev-sample scope (`dev_15pct`)**: Local results above are from the seeded 15% real-row dev sample (`314,719` rows) without `xgboost`/`lightgbm`, and Phase 5 ran `seed=42` locally. Full 2.1M-row, 5-seed benchmarks (including `xgboost` & `lightgbm`) are ready to run on Google Colab via notebooks `01`–`03`.
+1. **Scope**: Sections 3.1–3.3 are from the 15% dev sample (`314,719` rows). Sections 3.4–3.5 are full-dataset (`2,097,293` rows) runs: Phase 4 has all 5 seeds, but Phase 5 has `seed=42` only. The full-dataset Phase 3 results (run on Colab) are not yet copied into `artifacts/phase3_baselines_full/`, so 3.1 still shows the dev sample with `xgboost`/`lightgbm` pending.
 2. **Testbed host-disjointness impossibility**: Phase 1 proved that **12 of 15 attack families** in CIC-IDS2017 share the exact same single attacker IP (`172.16.0.1`) and victim server IP (`192.168.10.50`/`.51`), and those IPs also appear in `BENIGN` traffic. True host-disjoint splitting for attacks is therefore impossible on CIC-IDS2017; identifier hygiene (P1), strict chronological splitting (P2), and LOFO (P5) mitigate—but cannot eliminate—testbed topology bias.
 3. **Day/family confounding**: Every attack family occurs on a single day in a 7–115 minute burst, so splitting by calendar day confounds time with attack family.
 4. **Known-attack vs. open-world cliff**: A single tree scoring `0.9938` TPR@`1e-3` on known families drops to `0.2087` mean recall across 9 held-out major families (and `0.0000` on 4 of 9 major families + all 5 tiny families).
