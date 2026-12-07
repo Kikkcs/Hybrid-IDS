@@ -1,0 +1,28 @@
+{
+  "generated_at_utc": "2026-12-07T12:01:05.770598+00:00",
+  "git_commit": "4a994fe",
+  "dataset_mode": "full",
+  "derived_dir": "c:\\IDS\\data_derived",
+  "feature_count": 82,
+  "supervised_base_pool": [
+    "logistic_regression",
+    "decision_tree",
+    "random_forest",
+    "xgboost",
+    "lightgbm"
+  ],
+  "seeds": [
+    42,
+    137,
+    256,
+    512,
+    1024
+  ],
+  "target_fprs": [
+    0.001,
+    0.01
+  ],
+  "rf_n_estimators": 100,
+  "gbdt_n_estimators": 300,
+  "if_n_estimators": 100
+}
