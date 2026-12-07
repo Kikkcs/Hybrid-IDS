@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-07T14:40:53.026705+00:00",
-  "git_commit": "4a994fe",
+  "generated_at_utc": "2026-12-07T23:08:19.425158+00:00",
+  "git_commit": "a1ba2fd",
   "dataset_mode": "full",
   "derived_dir": "c:\\IDS\\data_derived",
   "feature_count": 82,
@@ -30,7 +30,9 @@
     "Web Attack - XSS"
   ],
   "seeds": [
-    42
+    42,
+    137,
+    256
   ],
   "target_fprs": [
     0.001,
