@@ -41,7 +41,7 @@ Full governance rules live in [EXPERIMENTS.md](EXPERIMENTS.md) and [configs/expe
 
 ## 3. Logged Benchmark Results (Dev Sample & Full 2.1M-Row Dataset, Verbatim)
 
-> **Scope Note**: Sections 3.1–3.3 report local runs on the verified **15% real-row dev sample (`dev_15pct`, `314,719` rows)**. Sections 3.4–3.6 report **full-dataset (`2,097,293` rows)** runs including `xgboost` and `lightgbm` (Phase 3 × 5 seeds on Google Colab; Phase 4 × 5 seeds and Phase 5 `seed=42` locally on Windows / RTX A1000). All numbers are reported verbatim from logged CSV artifacts without spin.
+> **Scope Note**: Sections 3.1–3.3 report local runs on the verified **15% real-row dev sample (`dev_15pct`, `314,719` rows)**. Sections 3.4–3.6 report **full-dataset (`2,097,293` rows)** runs including `xgboost` and `lightgbm` (Phase 3 × 5 seeds on Google Colab; Phase 4 × 5 seeds and Phase 5 × 3 seeds `[42, 137, 256]` locally on Windows / RTX A1000). All numbers are reported verbatim from logged CSV artifacts without spin.
 
 ### 3.1 Phase 3 — Known-Attack Baselines (Protocol P7)
 *Run: `dev_15pct`, commit `f9fee5f`, 5 fixed seeds `[42, 137, 256, 512, 1024]`, source: [baselines_summary.csv](artifacts/phase3_baselines_dev/baselines_summary.csv)*
@@ -155,60 +155,61 @@ Full governance rules live in [EXPERIMENTS.md](EXPERIMENTS.md) and [configs/expe
 
 On known attacks no stacking variant beats the single best tree outside seed noise: Rung 2 and Variant B1 are consistently worse, Variant A and B2 are within one standard deviation.
 
-### 3.6 Phase 5 — Full Dataset Open-World LOFO (`seed=42` only)
-*Run: `full`, `seed=42` only (4 more seeds not yet run), `--rf-n-estimators 120 --gbdt-n-estimators 300 --if-n-estimators 120`, source: [lofo_aggregate_by_system.csv](artifacts/phase5_open_world_full/lofo_aggregate_by_system.csv), [lofo_per_family_summary.csv](artifacts/phase5_open_world_full/lofo_per_family_summary.csv) & [lofo_wilcoxon_vs_rung1.csv](artifacts/phase5_open_world_full/lofo_wilcoxon_vs_rung1.csv)*
+### 3.6 Phase 5 — Full Dataset Open-World LOFO (3 Fixed Seeds: `[42, 137, 256]`)
+*Run: `full`, 3 fixed seeds `[42, 137, 256]` (run locally on Windows / Python 3.13, RTX A1000), `--rf-n-estimators 120 --gbdt-n-estimators 300 --if-n-estimators 120`, source: [lofo_aggregate_by_system.csv](artifacts/phase5_open_world_full/lofo_aggregate_by_system.csv), [lofo_per_family_summary.csv](artifacts/phase5_open_world_full/lofo_per_family_summary.csv) & [lofo_wilcoxon_vs_rung1.csv](artifacts/phase5_open_world_full/lofo_wilcoxon_vs_rung1.csv)*
 
 | Scope | System | n | Mean Rec@1e-3 | Median Rec@1e-3 | Zero-Rec (@1e-3) | Mean Rec@1e-2 | Zero-Rec (@1e-2) | Mean Unseen PR-AUC |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| major_lofo_9 | `unsup_isolation_forest` | 9 | 0.0038 | 0.0000 | 8 / 9 | 0.0943 | 5 / 9 | 0.1435 |
-| major_lofo_9 | `unsup_pca_recon` | 9 | 0.0004 | 0.0000 | 8 / 9 | 0.1667 | 2 / 9 | 0.2358 |
-| major_lofo_9 | `rung1_single_best_tree` | 9 | 0.3911 | 0.2566 | 2 / 9 | 0.7982 | 1 / 9 | 0.6811 |
-| major_lofo_9 | `rung2_tree_plus_unsup_scores` | 9 | 0.2842 | 0.0370 | 2 / 9 | 0.3410 | 2 / 9 | 0.3633 |
-| major_lofo_9 | `rung3_varA_unsup_to_sup_meta` | 9 | 0.5072 | 0.7128 | 2 / 9 | 0.8407 | 0 / 9 | 0.7306 |
-| major_lofo_9 | `rung3_varB1_oof_no_passthrough` | 9 | 0.3010 | 0.0747 | 3 / 9 | 0.5339 | 1 / 9 | 0.4625 |
-| major_lofo_9 | `rung3_varB2_oof_with_passthrough` | 9 | 0.5964 | 0.5687 | 1 / 9 | 0.8154 | 0 / 9 | 0.6791 |
-| tiny_open_world_5 | `unsup_isolation_forest` | 5 | 0.2667 | 0.0000 | 3 / 5 | 0.4889 | 2 / 5 | 0.0563 |
-| tiny_open_world_5 | `unsup_pca_recon` | 5 | 0.0611 | 0.0000 | 4 / 5 | 0.6667 | 1 / 5 | 0.0599 |
-| tiny_open_world_5 | `rung1_single_best_tree` | 5 | 0.0000 | 0.0000 | 5 / 5 | 0.4437 | 2 / 5 | 0.0152 |
-| tiny_open_world_5 | `rung2_tree_plus_unsup_scores` | 5 | 0.2263 | 0.0000 | 3 / 5 | 0.5000 | 2 / 5 | 0.0387 |
-| tiny_open_world_5 | `rung3_varA_unsup_to_sup_meta` | 5 | 0.0308 | 0.0000 | 4 / 5 | 0.5079 | 2 / 5 | 0.0077 |
-| tiny_open_world_5 | `rung3_varB1_oof_no_passthrough` | 5 | 0.0111 | 0.0000 | 4 / 5 | 0.2833 | 2 / 5 | 0.0028 |
-| tiny_open_world_5 | `rung3_varB2_oof_with_passthrough` | 5 | 0.1966 | 0.0000 | 3 / 5 | 0.5150 | 2 / 5 | 0.0244 |
-| all_unseen_14 | `unsup_isolation_forest` | 14 | 0.0977 | 0.0000 | 11 / 14 | 0.2352 | 7 / 14 | 0.1123 |
-| all_unseen_14 | `unsup_pca_recon` | 14 | 0.0221 | 0.0000 | 12 / 14 | 0.3453 | 3 / 14 | 0.1730 |
-| all_unseen_14 | `rung1_single_best_tree` | 14 | 0.2514 | 0.0025 | 7 / 14 | 0.6716 | 3 / 14 | 0.4433 |
-| all_unseen_14 | `rung2_tree_plus_unsup_scores` | 14 | 0.2635 | 0.0321 | 5 / 14 | 0.3978 | 4 / 14 | 0.2474 |
-| all_unseen_14 | `rung3_varA_unsup_to_sup_meta` | 14 | 0.3370 | 0.0739 | 6 / 14 | 0.7219 | 2 / 14 | 0.4724 |
-| all_unseen_14 | `rung3_varB1_oof_no_passthrough` | 14 | 0.1975 | 0.0016 | 7 / 14 | 0.4444 | 3 / 14 | 0.2983 |
-| all_unseen_14 | `rung3_varB2_oof_with_passthrough` | 14 | 0.4536 | 0.4841 | 4 / 14 | 0.7081 | 2 / 14 | 0.4453 |
+| major_lofo_9 | `unsup_isolation_forest` | 9 | 0.0030 | 0.0000 | 8 / 9 | 0.1157 | 1 / 9 | 0.1635 |
+| major_lofo_9 | `unsup_pca_recon` | 9 | 0.0004 | 0.0000 | 8 / 9 | 0.1677 | 2 / 9 | 0.2358 |
+| major_lofo_9 | `rung1_single_best_tree` | 9 | 0.4259 | 0.3913 | 2 / 9 | 0.7953 | 0 / 9 | 0.6552 |
+| major_lofo_9 | `rung2_tree_plus_unsup_scores` | 9 | 0.2803 | 0.0421 | 2 / 9 | 0.3683 | 1 / 9 | 0.3623 |
+| major_lofo_9 | `rung3_varA_unsup_to_sup_meta` | 9 | 0.5928 | 0.8389 | 2 / 9 | 0.8365 | 0 / 9 | 0.7226 |
+| major_lofo_9 | `rung3_varB1_oof_no_passthrough` | 9 | 0.3200 | 0.1397 | 2 / 9 | 0.5382 | 1 / 9 | 0.4713 |
+| major_lofo_9 | `rung3_varB2_oof_with_passthrough` | 9 | 0.6235 | 0.8031 | 1 / 9 | 0.7790 | 0 / 9 | 0.6865 |
+| tiny_open_world_5 | `unsup_isolation_forest` | 5 | 0.2667 | 0.0000 | 3 / 5 | 0.5373 | 1 / 5 | 0.0502 |
+| tiny_open_world_5 | `unsup_pca_recon` | 5 | 0.0611 | 0.0000 | 4 / 5 | 0.6667 | 1 / 5 | 0.0598 |
+| tiny_open_world_5 | `rung1_single_best_tree` | 5 | 0.0051 | 0.0000 | 4 / 5 | 0.4606 | 2 / 5 | 0.0110 |
+| tiny_open_world_5 | `rung2_tree_plus_unsup_scores` | 5 | 0.2273 | 0.0000 | 3 / 5 | 0.4889 | 2 / 5 | 0.0356 |
+| tiny_open_world_5 | `rung3_varA_unsup_to_sup_meta` | 5 | 0.0205 | 0.0000 | 4 / 5 | 0.5102 | 1 / 5 | 0.0068 |
+| tiny_open_world_5 | `rung3_varB1_oof_no_passthrough` | 5 | 0.0140 | 0.0000 | 3 / 5 | 0.2567 | 2 / 5 | 0.0029 |
+| tiny_open_world_5 | `rung3_varB2_oof_with_passthrough` | 5 | 0.1934 | 0.2121 | 2 / 5 | 0.6645 | 0 / 5 | 0.0262 |
+| all_unseen_14 | `unsup_isolation_forest` | 14 | 0.0972 | 0.0000 | 11 / 14 | 0.2663 | 2 / 14 | 0.1230 |
+| all_unseen_14 | `unsup_pca_recon` | 14 | 0.0221 | 0.0000 | 12 / 14 | 0.3459 | 3 / 14 | 0.1730 |
+| all_unseen_14 | `rung1_single_best_tree` | 14 | 0.2756 | 0.0359 | 6 / 14 | 0.6758 | 2 / 14 | 0.4251 |
+| all_unseen_14 | `rung2_tree_plus_unsup_scores` | 14 | 0.2613 | 0.0290 | 5 / 14 | 0.4114 | 3 / 14 | 0.2456 |
+| all_unseen_14 | `rung3_varA_unsup_to_sup_meta` | 14 | 0.3884 | 0.1614 | 6 / 14 | 0.7200 | 1 / 14 | 0.4670 |
+| all_unseen_14 | `rung3_varB1_oof_no_passthrough` | 14 | 0.2107 | 0.0340 | 5 / 14 | 0.4377 | 3 / 14 | 0.3040 |
+| all_unseen_14 | `rung3_varB2_oof_with_passthrough` | 14 | 0.4699 | 0.3775 | 3 / 14 | 0.7381 | 0 / 14 | 0.4507 |
 
-#### Per-Family Recall (`seed=42`, Rung 1 vs. Variant B2 vs. PCA)
+#### Per-Family Recall (3-Seed Mean ± Std, Rung 1 vs. Variant B2 vs. PCA)
 
 | Held-out family | Support | Rung 1 Rec@1e-3 | VarB2 Rec@1e-3 | Rung 1 Rec@1e-2 | VarB2 Rec@1e-2 | PCA Rec@1e-2 |
 |---|---:|---:|---:|---:|---:|---:|
-| `Botnet` | 147 | 0.000 | 0.524 | 0.939 | 1.000 | 0.061 |
-| `DDoS` | 19029 | 0.999 | 1.000 | 1.000 | 1.000 | 0.556 |
-| `DoS GoldenEye` | 1513 | 0.231 | 0.833 | 0.980 | 0.985 | 0.410 |
-| `DoS Hulk` | 31694 | 0.639 | 0.999 | 1.000 | 1.000 | 0.215 |
-| `DoS Slowhttptest` | 348 | 0.624 | 0.991 | 1.000 | 1.000 | 0.092 |
-| `DoS Slowloris` | 772 | 0.766 | 0.569 | 1.000 | 1.000 | 0.136 |
-| `FTP-Patator` | 794 | 0.005 | 0.166 | 1.000 | 1.000 | 0.000 |
-| `Portscan_All` | 45634 | 0.257 | 0.286 | 0.266 | 0.348 | 0.030 |
-| `SSH-Patator` | 592 | 0.000 | 0.000 | 0.000 | 0.005 | 0.000 |
-| `Heartbleed` | 11 | 0.000 | 0.000 | 0.727 | 1.000 | 1.000 |
-| `Infiltration` | 36 | 0.000 | 0.444 | 0.722 | 0.806 | 0.417 |
-| `Web Attack - Brute Force` | 73 | 0.000 | 0.000 | 0.000 | 0.000 | 0.973 |
-| `Web Attack - SQL Injection` | 13 | 0.000 | 0.538 | 0.769 | 0.769 | 0.000 |
-| `Web Attack - XSS` | 18 | 0.000 | 0.000 | 0.000 | 0.000 | 0.944 |
+| `Botnet` | 147 | 0.000 ± 0.000 | 0.175 ± 0.302 | 0.912 ± 0.047 | 0.499 ± 0.478 | 0.061 |
+| `DDoS` | 19029 | 0.999 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.556 |
+| `DoS GoldenEye` | 1513 | 0.391 ± 0.141 | 0.843 ± 0.030 | 0.980 ± 0.000 | 0.985 ± 0.004 | 0.417 |
+| `DoS Hulk` | 31694 | 0.846 ± 0.183 | 0.996 ± 0.007 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.216 |
+| `DoS Slowhttptest` | 348 | 0.522 ± 0.101 | 0.898 ± 0.166 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.092 |
+| `DoS Slowloris` | 772 | 0.772 ± 0.034 | 0.803 ± 0.211 | 1.000 ± 0.000 | 1.000 ± 0.001 | 0.136 |
+| `FTP-Patator` | 794 | 0.046 ± 0.076 | 0.627 ± 0.421 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.000 |
+| `Portscan_All` | 45634 | 0.257 ± 0.005 | 0.270 ± 0.014 | 0.266 ± 0.000 | 0.519 ± 0.318 | 0.030 |
+| `SSH-Patator` | 592 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.001 ± 0.002 | 0.008 ± 0.010 | 0.000 |
+| `Heartbleed` | 11 | 0.000 ± 0.000 | 0.212 ± 0.292 | 0.909 ± 0.157 | 1.000 ± 0.000 | 1.000 |
+| `Infiltration` | 36 | 0.000 ± 0.000 | 0.370 ± 0.285 | 0.676 ± 0.042 | 0.880 ± 0.064 | 0.417 |
+| `Web Attack - Brute Force` | 73 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.018 ± 0.016 | 0.973 |
+| `Web Attack - SQL Injection` | 13 | 0.026 ± 0.044 | 0.385 ± 0.133 | 0.718 ± 0.044 | 0.795 ± 0.044 | 0.000 |
+| `Web Attack - XSS` | 18 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.630 ± 0.545 | 0.944 |
 
-- Wilcoxon (all 14 unseen families, one seed): Variant B2 vs. Rung 1 on `Rec@1e-3` mean diff `+0.2022`, `p=0.0166`; on `Rec@1e-2` mean diff `+0.0365`, `p=0.0277`. With a single seed these are indicative only.
-- Unsupervised detectors alone stay weak (PCA mean `Rec@1e-3` `0.0004` on the 9 major families).
+- **9 major LOFO families:** Variant B2 vs. Rung 1 on `Rec@1e-3` mean diff `+0.1976`, `W=0.0`, `p=0.0078` (`8` wins, `1` tie, `0` losses); on `Unseen PR-AUC` mean diff `+0.0314`, `p=0.0078` (Variant A `Unseen PR-AUC` `+0.0674`, `p=0.0195`).
+- **All 14 unseen families:** Variant B2 vs. Rung 1 on `Rec@1e-3` mean diff `+0.1943`, `W=0.0`, `p=0.0033` (`11` wins, `3` ties, `0` losses); on `Rec@1e-2` mean diff `+0.0623`, `p=0.0745` (`0/14` zero-recall); on `Unseen PR-AUC` mean diff `+0.0256`, `p=0.0023`.
+- Unsupervised detectors alone remain weak on major families (PCA mean `Rec@1e-3` `0.0004`, Isolation Forest `0.0030`), though Isolation Forest catches `Heartbleed` `1.000 ± 0.000` at `1e-3` and PCA catches `Web Attack - Brute Force` `0.973` and `XSS` `0.944` at `1e-2`.
 
 ---
 
 ## 4. Honest Limitations & Negative Results
 
-1. **Scope**: Sections 3.1–3.3 are from the 15% dev sample (`314,719` rows). Sections 3.4–3.6 are full-dataset (`2,097,293` rows) runs including `xgboost` and `lightgbm`: Phase 3 (all 6 models) and Phase 4 (all 7 ablation systems) have all 5 fixed seeds; Phase 5 currently has `seed=42` logged (additional seeds in progress).
+1. **Scope**: Sections 3.1–3.3 are from the 15% dev sample (`314,719` rows). Sections 3.4–3.6 are full-dataset (`2,097,293` rows) runs including `xgboost` and `lightgbm`: Phase 3 (all 6 models) and Phase 4 (all 7 ablation systems) have all 5 fixed seeds; Phase 5 has 3 fixed seeds `[42, 137, 256]` logged (seeds `512` and `1024` optional).
 2. **Testbed host-disjointness impossibility**: Phase 1 proved that **12 of 15 attack families** in CIC-IDS2017 share the exact same single attacker IP (`172.16.0.1`) and victim server IP (`192.168.10.50`/`.51`), and those IPs also appear in `BENIGN` traffic. True host-disjoint splitting for attacks is therefore impossible on CIC-IDS2017; identifier hygiene (P1), strict chronological splitting (P2), and LOFO (P5) mitigate—but cannot eliminate—testbed topology bias.
 3. **Day/family confounding**: Every attack family occurs on a single day in a 7–115 minute burst, so splitting by calendar day confounds time with attack family.
 4. **Known-attack vs. open-world cliff**: A single tree scoring `0.9938` TPR@`1e-3` on known families drops to `0.2087` mean recall across 9 held-out major families (and `0.0000` on 4 of 9 major families + all 5 tiny families).
