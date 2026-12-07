@@ -39,9 +39,9 @@ Full governance rules live in [EXPERIMENTS.md](EXPERIMENTS.md) and [configs/expe
 
 ---
 
-## 3. Logged Benchmark Results (`15% Real-Row Dev Sample`, Verbatim)
+## 3. Logged Benchmark Results (Dev Sample & Full 2.1M-Row Dataset, Verbatim)
 
-> **Scope Note**: All tables below come from logged local runs on the verified **15% real-row dev sample (`dev_15pct`, `314,719` rows)** using scikit-learn models (`xgboost` and `lightgbm` require the Google Colab full run via `notebooks/01_phase3_baselines.ipynb`–`03_phase5_open_world.ipynb`). All numbers are reported verbatim from logged CSV artifacts without spin.
+> **Scope Note**: Sections 3.1–3.3 report local runs on the verified **15% real-row dev sample (`dev_15pct`, `314,719` rows)**. Sections 3.4–3.6 report **full-dataset (`2,097,293` rows)** runs including `xgboost` and `lightgbm` (Phase 3 × 5 seeds on Google Colab; Phase 4 × 5 seeds and Phase 5 `seed=42` locally on Windows / RTX A1000). All numbers are reported verbatim from logged CSV artifacts without spin.
 
 ### 3.1 Phase 3 — Known-Attack Baselines (Protocol P7)
 *Run: `dev_15pct`, commit `f9fee5f`, 5 fixed seeds `[42, 137, 256, 512, 1024]`, source: [baselines_summary.csv](artifacts/phase3_baselines_dev/baselines_summary.csv)*
@@ -109,7 +109,38 @@ Full governance rules live in [EXPERIMENTS.md](EXPERIMENTS.md) and [configs/expe
 - **Protocol P8 (Cross-Dataset)**: `NOT RUN` (no second dataset supplied).
 - **Perturbation / Robustness**: `NOT APPROVED` (not run).
 
-### 3.4 Phase 4 — Full Dataset (`2,097,293` rows, XGBoost + LightGBM in the pool)
+### 3.4 Phase 3 — Full Dataset Known-Attack Baselines (`2,097,293` rows, All 6 Models × 5 Seeds)
+*Run: `full`, commit `470abc6`, 5 fixed seeds `[42, 137, 256, 512, 1024]`, run on Google Colab (`1,258,285` train / `419,429` val / `419,428` test) with `--rf-n-estimators 150`, source: [baselines_summary.csv](artifacts/phase3_baselines_full/baselines_summary.csv) & [baselines_per_class_summary.csv](artifacts/phase3_baselines_full/baselines_per_class_summary.csv)*
+
+| Model | PR-AUC (test) | Bounded AUC≤1e-2 | TPR @ 1e-3 | FPR @ 1e-3 | Prec @ 1e-3 | MCC @ 1e-3 | FP Alerts/day @ 1e-3 | TPR @ 1e-2 | FPR @ 1e-2 | MCC @ 1e-2 | Unseen-in-Train PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `threshold_rule` (`RST Flag Count`) | 0.6835 ± 0.0000 | 0.0146 ± 0.0000 | 0.0002 ± 0.0000 | 0.00194 ± 0.00000 | 0.0252 ± 0.0000 | -0.0196 ± 0.0000 | 615.3 ± 0.0 | 0.0766 ± 0.0000 | 0.01100 ± 0.00000 | 0.1735 ± 0.0000 | 0.6098 ± 0.0000 |
+| `logistic_regression` (`C=10.0`, log-odds) | 0.9945 ± 0.0000 | 0.9295 ± 0.0000 | 0.0335 ± 0.0000 | 0.00007 ± 0.00000 | 0.9938 ± 0.0000 | 0.1593 ± 0.0000 | 20.8 ± 0.0 | 0.9903 ± 0.0000 | 0.00707 ± 0.00000 | 0.9790 ± 0.0000 | 0.9936 ± 0.0000 |
+| `decision_tree` (`depth=None, min_leaf=50`) | 0.9956 ± 0.0001 | 0.9928 ± 0.0001 | 0.9929 ± 0.0003 | 0.00047 ± 0.00004 | 0.9985 ± 0.0001 | 0.9943 ± 0.0001 | 149.3 ± 12.1 | 0.9943 ± 0.0001 | 0.00468 ± 0.00037 | 0.9866 ± 0.0007 | 0.9914 ± 0.0001 |
+| `random_forest` (`150 trees, depth=20, min_leaf=5`) | 1.0000 ± 0.0000 | 0.9990 ± 0.0001 | 0.9958 ± 0.0009 | 0.00021 ± 0.00002 | 0.9993 ± 0.0001 | 0.9968 ± 0.0005 | 66.1 ± 5.1 | 0.9998 ± 0.0000 | 0.00750 ± 0.00043 | 0.9844 ± 0.0009 | 0.9999 ± 0.0000 |
+| `xgboost` (`depth=10, lr=0.05, min_child_wt=5`) | 1.0000 ± 0.0000 | 0.9995 ± 0.0001 | 0.9981 ± 0.0006 | 0.00021 ± 0.00001 | 0.9993 ± 0.0000 | 0.9983 ± 0.0004 | 66.1 ± 3.7 | 0.9999 ± 0.0000 | 0.00670 ± 0.00011 | 0.9861 ± 0.0002 | 0.9999 ± 0.0000 |
+| `lightgbm` (`leaves=127, lr=0.1, min_child=100`) | 1.0000 ± 0.0000 | 0.9997 ± 0.0001 | 0.9987 ± 0.0006 | 0.00007 ± 0.00004 | 0.9998 ± 0.0001 | 0.9990 ± 0.0004 | 22.0 ± 14.0 | 0.9999 ± 0.0000 | 0.00668 ± 0.00055 | 0.9862 ± 0.0011 | 1.0000 ± 0.0000 |
+
+#### Per-Class Recall / Specificity at `FPR = 1e-3` (Full Dataset, 5-Seed Mean)
+*Source: [baselines_per_class_summary.csv](artifacts/phase3_baselines_full/baselines_per_class_summary.csv)*
+
+| Class | Test Support | `threshold_rule` | `logistic_regression` | `decision_tree` | `random_forest` | `xgboost` | `lightgbm` |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `BENIGN` (Specificity) | 318,905 | 0.9981 | 0.9999 | 0.9995 | 0.9998 | 0.9998 | 0.9999 |
+| `Botnet` | 147 | 0.0000 | 0.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| `DDoS` | 19,029 | 0.0000 | 0.1223 | 0.9992 | 0.9995 | 0.9995 | 0.9996 |
+| `DoS GoldenEye` | 1,513 | 0.0000 | 0.0872 | 0.9884 | 1.0000 | 1.0000 | 1.0000 |
+| `DoS Hulk` | 31,694 | 0.0005 | 0.0201 | 0.9994 | 1.0000 | 1.0000 | 1.0000 |
+| `DoS Slowhttptest` | 348 | 0.0000 | 0.0000 | 0.4161 | 0.5753 | 0.7546 | 0.9011 |
+| `DoS Slowloris` | 772 | 0.0000 | 0.0000 | 0.6142 | 0.7956 | 0.9943 | 0.9972 |
+| `FTP-Patator` | 794 | 0.0000 | 0.0000 | 0.9849 | 1.0000 | 1.0000 | 0.9965 |
+| `Infiltration - Portscan` | 14,349 | 0.0000 | 0.0072 | 0.9966 | 0.9998 | 1.0000 | 1.0000 |
+| `Portscan` | 31,285 | 0.0000 | 0.0052 | 0.9977 | 0.9979 | 0.9979 | 0.9981 |
+| `SSH-Patator` | 592 | 0.0000 | 0.0000 | 0.9443 | 0.9443 | 0.9493 | 0.9530 |
+
+---
+
+### 3.5 Phase 4 — Full Dataset (`2,097,293` rows, XGBoost + LightGBM in the pool)
 *Run: `full`, 5 fixed seeds `[42, 137, 256, 512, 1024]`, run locally on Windows / Python 3.13 (RTX A1000 machine) with `--rf-n-estimators 100 --gbdt-n-estimators 300 --if-n-estimators 100`, source: [ablation_summary.csv](artifacts/phase4_stacking_full/ablation_summary.csv) & [ablation_deltas_vs_rung1.csv](artifacts/phase4_stacking_full/ablation_deltas_vs_rung1.csv)*
 
 | System | PR-AUC (test) | Bounded AUC≤1e-2 | TPR @ 1e-3 | FPR @ 1e-3 | MCC @ 1e-3 | FP Alerts/day @ 1e-3 | TPR @ 1e-2 | Δ TPR@1e-3 vs. Rung 1 |
@@ -124,7 +155,7 @@ Full governance rules live in [EXPERIMENTS.md](EXPERIMENTS.md) and [configs/expe
 
 On known attacks no stacking variant beats the single best tree outside seed noise: Rung 2 and Variant B1 are consistently worse, Variant A and B2 are within one standard deviation.
 
-### 3.5 Phase 5 — Full Dataset Open-World LOFO (`seed=42` only)
+### 3.6 Phase 5 — Full Dataset Open-World LOFO (`seed=42` only)
 *Run: `full`, `seed=42` only (4 more seeds not yet run), `--rf-n-estimators 120 --gbdt-n-estimators 300 --if-n-estimators 120`, source: [lofo_aggregate_by_system.csv](artifacts/phase5_open_world_full/lofo_aggregate_by_system.csv), [lofo_per_family_summary.csv](artifacts/phase5_open_world_full/lofo_per_family_summary.csv) & [lofo_wilcoxon_vs_rung1.csv](artifacts/phase5_open_world_full/lofo_wilcoxon_vs_rung1.csv)*
 
 | Scope | System | n | Mean Rec@1e-3 | Median Rec@1e-3 | Zero-Rec (@1e-3) | Mean Rec@1e-2 | Zero-Rec (@1e-2) | Mean Unseen PR-AUC |
@@ -177,7 +208,7 @@ On known attacks no stacking variant beats the single best tree outside seed noi
 
 ## 4. Honest Limitations & Negative Results
 
-1. **Scope**: Sections 3.1–3.3 are from the 15% dev sample (`314,719` rows). Sections 3.4–3.5 are full-dataset (`2,097,293` rows) runs: Phase 4 has all 5 seeds, but Phase 5 has `seed=42` only. The full-dataset Phase 3 results (run on Colab) are not yet copied into `artifacts/phase3_baselines_full/`, so 3.1 still shows the dev sample with `xgboost`/`lightgbm` pending.
+1. **Scope**: Sections 3.1–3.3 are from the 15% dev sample (`314,719` rows). Sections 3.4–3.6 are full-dataset (`2,097,293` rows) runs including `xgboost` and `lightgbm`: Phase 3 (all 6 models) and Phase 4 (all 7 ablation systems) have all 5 fixed seeds; Phase 5 currently has `seed=42` logged (additional seeds in progress).
 2. **Testbed host-disjointness impossibility**: Phase 1 proved that **12 of 15 attack families** in CIC-IDS2017 share the exact same single attacker IP (`172.16.0.1`) and victim server IP (`192.168.10.50`/`.51`), and those IPs also appear in `BENIGN` traffic. True host-disjoint splitting for attacks is therefore impossible on CIC-IDS2017; identifier hygiene (P1), strict chronological splitting (P2), and LOFO (P5) mitigate—but cannot eliminate—testbed topology bias.
 3. **Day/family confounding**: Every attack family occurs on a single day in a 7–115 minute burst, so splitting by calendar day confounds time with attack family.
 4. **Known-attack vs. open-world cliff**: A single tree scoring `0.9938` TPR@`1e-3` on known families drops to `0.2087` mean recall across 9 held-out major families (and `0.0000` on 4 of 9 major families + all 5 tiny families).

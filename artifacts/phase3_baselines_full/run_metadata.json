@@ -1,0 +1,33 @@
+{
+  "generated_at_utc": "2026-12-06T21:57:02.699588+00:00",
+  "git_commit": "470abc6",
+  "dataset_mode": "full",
+  "derived_dir": "/content/drive/MyDrive/IDS",
+  "feature_count": 82,
+  "split_sizes": {
+    "train": 1258285,
+    "val": 419429,
+    "test": 419428
+  },
+  "seeds": [
+    42,
+    137,
+    256,
+    512,
+    1024
+  ],
+  "target_fprs": [
+    0.001,
+    0.01
+  ],
+  "completed_models": [
+    "threshold_rule",
+    "logistic_regression",
+    "decision_tree",
+    "random_forest",
+    "xgboost",
+    "lightgbm"
+  ],
+  "skipped_models": {},
+  "rf_n_estimators": 150
+}
