@@ -1,0 +1,72 @@
+{
+  "best_params": {
+    "n_estimators": 150,
+    "max_depth": 20,
+    "min_samples_leaf": 5
+  },
+  "best_val_pr_auc": 0.999999333975353,
+  "tune_seed": 42,
+  "trials": [
+    {
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 12,
+        "min_samples_leaf": 5
+      },
+      "val_pr_auc": 0.999994349519023,
+      "extra": {},
+      "elapsed_sec": 614.21
+    },
+    {
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 12,
+        "min_samples_leaf": 20
+      },
+      "val_pr_auc": 0.9999923491924245,
+      "extra": {},
+      "elapsed_sec": 555.19
+    },
+    {
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 20,
+        "min_samples_leaf": 5
+      },
+      "val_pr_auc": 0.999999333975353,
+      "extra": {},
+      "elapsed_sec": 618.47
+    },
+    {
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 20,
+        "min_samples_leaf": 20
+      },
+      "val_pr_auc": 0.9999974866010829,
+      "extra": {},
+      "elapsed_sec": 728.22
+    },
+    {
+      "params": {
+        "n_estimators": 150,
+        "max_depth": null,
+        "min_samples_leaf": 5
+      },
+      "val_pr_auc": 0.9999992162152981,
+      "extra": {},
+      "elapsed_sec": 786.26
+    },
+    {
+      "params": {
+        "n_estimators": 150,
+        "max_depth": null,
+        "min_samples_leaf": 20
+      },
+      "val_pr_auc": 0.9999978465605436,
+      "extra": {},
+      "elapsed_sec": 732.89
+    }
+  ],
+  "tune_elapsed_sec": 4035.25
+}
