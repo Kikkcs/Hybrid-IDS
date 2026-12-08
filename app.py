@@ -16,7 +16,7 @@ DEMO_DIR = ARTIFACTS_DIR / "demo"
 
 
 st.set_page_config(
-    page_title="Leak-Free NIDS Benchmark & Explorer",
+    page_title="Leak-Free Mixed-Algorithm NIDS",
     layout="wide",
 )
 
@@ -47,7 +47,7 @@ def main() -> None:
     p4_scope, p4_dir = load_phase_tables("phase4_stacking")
     p5_scope, p5_dir = load_phase_tables("phase5_open_world")
 
-    st.title("Leak-Free Mixed-Algorithm NIDS — Benchmark & Artifact Explorer")
+    st.title("Leak-Free Mixed-Algorithm NIDS")
     st.caption(
         f"Dataset: **{meta['dataset_name']}** (`{meta['dataset_release']}`) | "
         f"Demo artifact commit: `{meta['git_commit']}` | "
@@ -59,9 +59,7 @@ def main() -> None:
         st.markdown(
             f"- **Phase 3 Baselines**: `{p3_scope}`\n"
             f"- **Phase 4 Stacking**: `{p4_scope}`\n"
-            f"- **Phase 5 Open-World LOFO**: `{p5_scope}`\n"
-            f"- **Protocol P8 (Cross-Dataset)**: `NOT RUN`\n"
-            f"- **Perturbation / Robustness**: `NOT APPROVED`"
+            f"- **Phase 5 Open-World LOFO**: `{p5_scope}`"
         )
         st.divider()
         st.header("Operational Alert Budget")
@@ -78,11 +76,7 @@ def main() -> None:
             step=10_000,
             help="Default = Phase 1 verified dataset mean (316,513 benign flows/day).",
         )
-        st.caption(
-            "Thresholds are fixed strictly on validation benign rows (Protocol P3). "
-            "All tables are shown verbatim from logged runs."
-        )
-
+        
     tab1, tab2, tab3, tab4 = st.tabs(
         [
             "1. Known-Attack Baselines (Phase 3)",
@@ -157,8 +151,7 @@ def main() -> None:
         st.subheader(f"Phase 5 — Protocol P5 Open-World Leave-One-Family-Out (`{p5_scope}`)")
         st.info(
             "Each attack family is held out across the ENTIRE pipeline (absent from base learners, "
-            "meta-learners, and validation threshold selection). Protocol P8 (Cross-Dataset) = **NOT RUN**; "
-            "Perturbation / Robustness = **NOT APPROVED**."
+            "meta-learners, and validation threshold selection)."
         )
         if p5_dir is None:
             st.warning("No Phase 5 artifact CSVs found.")
